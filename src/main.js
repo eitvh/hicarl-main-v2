@@ -1,0 +1,57 @@
+﻿import '@fontsource-variable/dm-sans/index.css'
+import {createIcons, FileText, MapPin, Moon, Sun, Printer, X} from 'lucide'
+import {initPreviews,initWordmark} from './header'
+import {paint} from './landscape'
+import {paintFrames} from './theme'
+
+createIcons({icons:{FileText, MapPin, Moon, Sun, Printer, X}})
+const canvas = document.querySelector('body > canvas')
+const theme = document.querySelector('#theme')
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+initWordmark(reduced)
+initPreviews()
+let world, dark=false
+try { dark=localStorage.getItem('hicarl-landscape')==='dark' } catch {}
+function refresh(){paint(canvas,dark,world)}
+function apply(){
+  document.documentElement.classList.toggle('dark',dark)
+  theme.setAttribute('aria-checked',String(!dark))
+  theme.title=dark?'Switch to light mode':'Switch to dark mode'
+  document.querySelector('meta[name="theme-color"]').content=dark?'#17282b':'#faf8f0'
+  refresh()
+}
+apply()
+new ResizeObserver(refresh).observe(canvas)
+import('./world').then(({createWorld})=>{
+  world=createWorld(canvas,reduced)
+  if(world) refresh()
+}).catch(()=>{world=null;refresh()})
+
+theme.onclick=()=>{
+  dark=!dark
+  try { localStorage.setItem('hicarl-landscape',dark?'dark':'light') } catch {}
+  if(reduced.matches||!document.startViewTransition)return apply()
+  const rect=theme.getBoundingClientRect()
+  const frames=paintFrames(rect.left+rect.width/2,rect.top+rect.height/2)
+  const transition=document.startViewTransition(apply)
+  transition.ready.then(()=>{
+    document.documentElement.animate(frames,{
+      duration:1200,easing:'cubic-bezier(.32,.05,.34,1)',
+      pseudoElement:'::view-transition-new(root)'
+    })
+  }).catch(()=>{}) // A second click can supersede a running transition.
+}
+import('./buttons').then(({initButtons})=>initButtons(reduced))
+const resume=document.querySelector('#resume')
+document.querySelector('#view').onclick=()=>resume.showModal()
+document.querySelector('#close').onclick=()=>resume.close()
+document.querySelector('#print').onclick=()=>window.print()
+resume.onclick=e=>{
+  if(e.target!==resume)return
+  const rect=resume.getBoundingClientRect()
+  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom) resume.close()
+}
+
+
+

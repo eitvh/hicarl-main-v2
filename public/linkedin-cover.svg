@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160">
+  <defs>
+    <filter id="shadow" x="-20%" y="-40%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#182342" flood-opacity=".25"/>
+    </filter>
+    <pattern id="bars" width="43" height="80" patternUnits="userSpaceOnUse">
+      <path stroke="#8db9ef" stroke-width="4" d="M3 70V27m6 43V43m6 27V15m6 55V23m6 47V39m6 31V20m6 50V35"/>
+    </pattern>
+    <pattern id="row" width="280" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="9" r="5" fill="#a3bad3"/>
+      <path stroke="#c9d1dc" stroke-width="3" d="M24 9h48m30 0h18m23 0h16m46 0h21m16 0h24"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="160" fill="white"/>
+  <rect x="130" y="9" width="410" height="64" fill="url(#bars)" opacity=".45"/>
+  <g fill="white" filter="url(#shadow)">
+    <rect x="30" y="-15" width="185" height="115" rx="10"/>
+    <rect x="119" y="85" width="218" height="95" rx="10"/>
+    <rect x="293" y="32" width="280" height="111" rx="10"/>
+  </g>
+  <circle cx="82" cy="51" r="30" fill="#718be1"/>
+  <path fill="#eb698e" d="M82 51L55 38A30 30 0 0 1 99 26Z"/>
+  <path fill="#a77be1" d="M82 51L55 38A30 30 0 0 0 65 76Z"/>
+  <path fill="#f7bc42" d="M82 51L103 73A30 30 0 0 0 112 49Z"/>
+  <path stroke="#ccd6e3" stroke-width="4" d="M128 32h63m-63 11h42m-42 11h54m-54 11h38M310 47h60"/>
+  <path stroke="#f8b926" stroke-width="6" d="M149 104h75m-75 10h115m-115 10h96m-96 10h65m-65 10h90"/>
+  <rect x="0" y="0" width="280" height="72" transform="translate(293 60)" fill="url(#row)"/>
+  <rect x="509" y="43" width="47" height="10" rx="5" fill="#3977da"/>
+</svg>
