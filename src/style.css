@@ -51,7 +51,18 @@ header{
 #theme:hover,#close:hover,#music:hover{background:var(--line)}
 #music{flex:none;margin-right:12px;color:var(--accent)}
 #music[aria-pressed=true]{background:var(--button);color:var(--label)}
-#music[aria-pressed=false] svg:last-child,#music[aria-pressed=true] svg:first-child{display:none}
+#music[aria-pressed=false] .equalizer{
+  opacity:.8;
+  background:linear-gradient(135deg,transparent 48%,currentColor 49% 51%,transparent 52%);
+}
+.equalizer{display:flex;align-items:center;justify-content:center;width:24px;height:24px;gap:3px}
+.equalizer i{width:2px;height:6px;background:currentColor;border-radius:2px}
+.equalizer i:nth-child(even){height:12px;--offset:-.3s}
+.equalizer i:nth-child(3){height:18px;--offset:-.6s}
+@media(prefers-reduced-motion:no-preference){
+  #music[aria-pressed=true] i{animation:equalize .75s infinite alternate;animation-delay:var(--offset,0s)}
+}
+@keyframes equalize{from{scale:1 .55}to{scale:1 1.5}}
 #music[hidden]{display:none}
 main{text-align:center;margin-top:max(80px,calc(34svh - 165px));padding:0 18px}
 h1{font-weight:550;font-size:clamp(62px,8.6vw,124px);letter-spacing:-.078em;line-height:1.07;margin:0}

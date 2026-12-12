@@ -1,11 +1,11 @@
 ﻿import '@fontsource-variable/dm-sans/index.css'
-import {createIcons, FileText, MapPin, Moon, Sun, Printer, VolumeX, Volume2, X} from 'lucide'
+import {createIcons, FileText, MapPin, Moon, Sun, Printer, X} from 'lucide'
 import {initMusic} from './music'
 import {initPreviews,initWordmark} from './header'
 import {paint} from './landscape'
 import {paintFrames} from './theme'
 
-createIcons({icons:{FileText, MapPin, Moon, Sun, Printer, VolumeX, Volume2, X}})
+createIcons({icons:{FileText, MapPin, Moon, Sun, Printer, X}})
 initMusic(document.querySelector('#music'))
 const canvas = document.querySelector('body > canvas')
 const theme = document.querySelector('#theme')
