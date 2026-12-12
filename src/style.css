@@ -48,7 +48,11 @@ header{
   border:1px solid var(--line);
   box-shadow:0 6px 26px #523d1410,inset 0 1px 1px #ffffff44;
 }
-#theme:hover,#close:hover{background:var(--line)}
+#theme:hover,#close:hover,#music:hover{background:var(--line)}
+#music{flex:none;margin-right:12px;color:var(--accent)}
+#music[aria-pressed=true]{background:var(--button);color:var(--label)}
+#music[aria-pressed=false] svg:last-child,#music[aria-pressed=true] svg:first-child{display:none}
+#music[hidden]{display:none}
 main{text-align:center;margin-top:max(80px,calc(34svh - 165px));padding:0 18px}
 h1{font-weight:550;font-size:clamp(62px,8.6vw,124px);letter-spacing:-.078em;line-height:1.07;margin:0}
 em{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.066em;font-weight:400;font-size:1.08em;color:var(--accent);position:relative}
@@ -134,6 +138,7 @@ footer{gap:14px}
 .portfolio{--face:#31563f;margin:0 15px 0 auto;font-size:15px}
 .portfolio .social{color:#ffd087;width:22px;height:22px}
 @media(max-width:600px){
+  #music{width:36px;height:36px;margin-right:8px}
   #theme{--size:29px}
   #theme svg{padding:6px}
   footer{gap:9px;width:93%}
@@ -144,6 +149,9 @@ footer{gap:14px}
 @media(max-width:380px){
   .depth-link{padding:0 9px;gap:5px}
   .portfolio{margin-right:7px}
+  #music{width:32px;height:32px;margin-right:5px}
+  #theme{--size:26px}
+  .depth-link.portfolio{padding:0 7px;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){
   .depth-link:hover,.depth-link:active{transform:none}
