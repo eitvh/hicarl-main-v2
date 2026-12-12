@@ -1,17 +1,27 @@
 ﻿import '@fontsource-variable/dm-sans/index.css'
-import {createIcons, MapPin, Moon, Sun, BookMarked, ChevronRight} from 'lucide'
+import {createIcons, MapPin, Moon, Sun, BookMarked, ChevronRight, UserRound, LockKeyhole, Eye, EyeOff, LogIn, LogOut, X} from 'lucide'
+import './account.css'
+import {initAccount} from './account'
+import '@fontsource-variable/space-grotesk/index.css'
+import {initTrail} from './trail'
 import {initMusic} from './music'
 import {initPreviews,initWordmark} from './header'
 import {paint} from './landscape'
 import {paintFrames} from './theme'
 
-createIcons({icons:{MapPin, Moon, Sun, BookMarked, ChevronRight}})
+createIcons({icons:{MapPin, Moon, Sun, BookMarked, ChevronRight, UserRound, LockKeyhole, Eye, EyeOff, LogIn, LogOut, X}})
+initAccount()
 initMusic(document.querySelector('#music'))
-const canvas = document.querySelector('body > canvas')
+const canvas = document.querySelector('#landscape')
 const theme = document.querySelector('#theme')
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 initWordmark(reduced)
+initTrail(reduced)
+const header=document.querySelector('header')
+function syncHeader(){header.classList.toggle('scrolled',scrollY>60)}
+syncHeader()
+window.addEventListener('scroll',syncHeader,{passive:true})
 initPreviews()
 let world, dark=false
 try { dark=localStorage.getItem('hicarl-landscape')==='dark' } catch {}
