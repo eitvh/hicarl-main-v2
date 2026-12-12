@@ -69,7 +69,7 @@
     }
   }
   addEventListener('pointermove',e=>{
-    if(e.pointerType!=='mouse'||!enabled()){clear();return;}
+    if(e.pointerType!=='mouse'||!enabled()||e.target.closest?.('#account-trigger')){clear();return;}
     if(!sized){resize();sized=true;}
     moved=performance.now();
     x=e.clientX;y=e.clientY;

@@ -1,5 +1,5 @@
 ﻿// The same terrain and tree positions drive the 3D scene and its static fallback.
-export function paint(canvas,dark,world){
+export function paint(canvas,dark,world,drawBirds=true){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
   const scale=Math.min(devicePixelRatio,2)
@@ -22,7 +22,7 @@ export function paint(canvas,dark,world){
   }
   disk(.754*w,h*.34,Math.min(w*.069,h*.146),dark?'#fff7d6':'#f0b475')
   
-  if(!world){
+  if(!world&&drawBirds){
     ctx.strokeStyle=dark?'#cccfc6':'#41523e'
     ctx.lineWidth=1.4
     for(const [x,y,size] of [[.23,.22,12],[.27,.16,9],[.3,.235,7],[.19,.19,6]]){

@@ -1,30 +1,31 @@
-﻿#account-trigger{
+#account-trigger{
   -webkit-tap-highlight-color:transparent;
-  flex:none;width:auto;height:42px;gap:12px;padding:0 6px 0 18px;
-  border:0;margin-left:0;position:relative;
-  color:var(--accent);font-size:14px;font-weight:700;
+  flex:none;width:auto;height:44px;gap:9px;padding:0 9px 0 5px;
+  border:0;border-radius:15px;color:var(--ink);font-size:14px;font-weight:700;
 }
-#account-trigger::before{
-  content:"";position:absolute;left:0;height:24px;width:1px;background:var(--line);
+#account-trigger:hover,#account-trigger[aria-expanded=true]{
+  transform:none;background:color-mix(in srgb,var(--accent) 9%,transparent);
 }
+#account-trigger>svg{width:15px;color:var(--muted)}
+#account-trigger[aria-expanded=true]>svg{transform:rotate(180deg)}
+#account-trigger:focus-visible,#account button:focus-visible,#confirm-signout button:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px
+}
+#account-trigger:hover:focus-visible,#account-close:hover:focus-visible{outline:none}
 .avatar{
-  position:relative;display:grid;place-items:center;isolation:isolate;
-  width:35px;height:35px;border-radius:50%;
-  color:#fff1cd;background:linear-gradient(155deg,#528567,#183f32);
-  box-shadow:0 3px 9px #0c2f201f,inset 0 1px 2px #fff6;
+  position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;
+  width:34px;height:34px;border-radius:11px;
+  color:#fffdf3;background:linear-gradient(145deg,#6f9778,#29513e 72%);
+  box-shadow:inset 0 1px 1px #ffffff55,0 2px 6px #1630251c;
 }
-.avatar::before{
-  content:"";position:absolute;inset:-4px;border-radius:50%;
-  background:conic-gradient(from 25deg,#d89955,#f5d39c 19%,transparent 25%,#79a986 60%,#42735c 80%,transparent 87%,#d89955);
-  padding:2px;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+.avatar::before,.avatar::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:#e8f9c62e;clip-path:polygon(0 51%,38% 74%,72% 55%,100% 69%,100% 100%,0 100%);
 }
+.avatar::after{background:#102c28a1;clip-path:polygon(0 71%,42% 87%,67% 73%,100% 58%,100% 100%,0 100%)}
 .avatar b{display:none;font-size:17px}
 .signed-in .avatar b{display:block}
 .signed-in .avatar svg{display:none}
-.signed-in .avatar::after{
-  content:"";position:absolute;right:-3px;bottom:-2px;width:9px;height:9px;
-  border:2px solid var(--paper);border-radius:50%;background:#46b77c;
-}
 #account-trigger .avatar svg{stroke-width:2}
 #account{
   position:fixed;inset:100px max(4%,calc((100% - 1160px)/2)) auto auto;
@@ -38,38 +39,106 @@
 body:has(#account[open]){overflow:hidden}
 .account-cover{position:relative;height:115px;margin:0 -28px;overflow:hidden}
 .account-cover canvas{position:absolute;inset:auto 0 0;width:100%;height:min(64%,calc(100% - 49px));pointer-events:none}
+.flock{
+  position:absolute;left:16%;top:48%;width:16%;fill:none;stroke:var(--ink);
+  stroke-width:1.6;stroke-linecap:round;opacity:.85;pointer-events:none;
+}
+.flock path{transform-box:fill-box;transform-origin:center bottom}
 #account-close{position:absolute;top:17px;right:18px;width:34px;height:34px;background:var(--glass)}
-#account-close:hover,#reveal-password:hover{background:var(--line)}
-.account-brand,.account-user,.field{display:flex;align-items:center;gap:10px}
+#account-close:hover{background:var(--line)}
+.account-brand,.account-user{display:flex;align-items:center;gap:10px}
 .account-brand{position:absolute;top:18px;left:24px;font-weight:700;color:var(--accent);font-size:15px;letter-spacing:-.03em}
 .account-brand img{border-radius:10px}
 #account h2{margin:27px 0 0;font-size:34px;font-weight:600;line-height:1.12;letter-spacing:-.06em}
 #account p{color:var(--muted);font-size:15px;margin:8px 0 0}
-#account label{display:block;font-weight:650;font-size:14px;margin:20px 0 7px}
-.field{
-  border-radius:14px;background:var(--glass);color:var(--muted);
-  border:1px solid var(--line);padding:0 8px 0 15px;height:51px;
+#account :is(#login-error,#logout-error){color:#ac3729;font-size:14px}
+.dark #account :is(#login-error,#logout-error){color:#ffb8ac}
+#account [role=alert]:empty{display:none}
+.account-action{
+  width:100%;height:50px;margin-top:24px;gap:12px;font-weight:650;
+  color:#202124;background:#fff;border:1px solid #dadce0;border-radius:16px;
+  box-shadow:0 3px #b8c8b8,0 8px 15px #10251c24;
 }
-.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #78a08e25}
-.field input{font:inherit;font-weight:400;color:var(--ink);background:transparent;outline:none;min-width:0;flex:1;height:100%;border:0}
-.field input::placeholder{color:var(--muted);opacity:.82}
-#reveal-password{border:none;width:36px;height:36px}
-#reveal-password[aria-pressed=true] svg:first-child,
-#reveal-password[aria-pressed=false] svg:last-child{display:none}
-#account #login-error{color:#ac3729;font-size:14px}
-.dark #account #login-error{color:#ffb8ac}
-.account-action{width:100%;height:49px;background:var(--button);color:var(--label);font-weight:650;gap:10px;margin-top:24px}
+.account-action:disabled{cursor:wait;opacity:.7;transform:none}
+.account-action svg{width:22px;height:22px}
+.account-action:active{transform:translateY(2px);box-shadow:0 1px #b8c8b8}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.account-label{max-width:6em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#account-name{overflow-wrap:anywhere}
+@media(max-width:530px){.account-label{max-width:3.3em}}
 #account small{display:block;color:var(--muted);margin-top:4px;font-size:13px}
-#account .demo-note{text-align:center;margin-top:16px;font-size:12px}
-.account-user{margin-top:24px;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px;gap:14px}
-.account-user>span{display:grid;place-items:center;background:var(--button);color:var(--label);font-size:22px;border-radius:50%;width:46px;height:46px}
-#account dl{display:grid;grid-template-columns:1fr auto;gap:14px;font-size:14px;margin:22px 0}
-#account dt{color:var(--muted)}
-#account dd{margin:0;text-align:right}
+#account #signin small{text-align:center;margin-top:16px;font-size:12px}
+#account-info{position:relative}
+.account-user{gap:15px;align-items:flex-end;padding-bottom:22px;margin-top:-18px}
+.account-user .avatar{
+  width:67px;height:67px;flex:none;border-radius:20px;font-size:33px;font-weight:650;
+  box-shadow:0 0 0 4px var(--paper),0 8px 18px #0a29182b,inset 0 1px 1px #ffffff55;
+}
+#account #account-name{font-size:27px;font-weight:700;margin:29px 0 0;letter-spacing:-.045em;outline:none}
+#account .account-user small{margin-top:2px;font-size:14px}
+.session{
+  background:linear-gradient(135deg,var(--glass),transparent),color-mix(in srgb,var(--accent) 6%,var(--paper));
+  border:1px solid var(--line);border-radius:20px;padding:16px 18px;
+}
+.session-title,.account-bottom,.session dl,.account-bottom span,.session dt,.session-title span{
+  display:flex;align-items:center;gap:7px
+}
+.session-title,.account-bottom{justify-content:space-between;font-size:14px}
+.session-title span{
+  border-radius:20px;background:#62b57621;color:var(--accent);font-weight:650;font-size:12px;padding:5px 10px;
+}
+.session-title span::before{content:"";width:6px;height:6px;border-radius:50%;background:#49af72}
+.session dl{margin:14px 0 0;padding-top:15px;border-top:1px solid var(--line)}
+.session dl div{flex:1}
+.session dl div+div{padding-left:18px;border-left:1px solid var(--line)}
+.session dt,.account-bottom span{font-size:13px;color:var(--muted)}
+.session dt svg,.account-bottom svg{width:16px;height:16px}
+.session dd{margin:6px 0 0;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.account-bottom{margin-top:18px}
+#signout{
+  width:auto;height:39px;border:1px solid #c7625038;border-radius:13px;padding:0 14px;
+  gap:7px;font-weight:650;background:#bf584410;color:#a23827;
+}
+.dark #signout{color:#ffb7a4;background:#ee8a6a12}
+#signout:hover{background:#dc634026}
+#confirm-signout{
+  width:min(372px,calc(100% - 32px));margin:auto;padding:26px;
+  border:1px solid var(--line);border-radius:26px;background:var(--paper);color:var(--ink);
+  box-shadow:0 25px 85px #04180d59;text-align:center;
+}
+#confirm-signout::backdrop{background:#091b1670;backdrop-filter:blur(5px)}
+.exit-icon{
+  display:grid;place-items:center;margin:auto;width:52px;height:52px;background:#d56d501c;
+  color:#a23827;border-radius:18px;
+}
+.dark .exit-icon{color:#ffc9b5}
+.exit-icon svg{width:24px;height:24px}
+#confirm-title{font-size:25px;letter-spacing:-.045em;margin:16px 0 8px}
+#confirm-copy{font-size:15px;line-height:1.5;color:var(--muted);margin:0 auto 22px;text-wrap:balance}
+#confirm-signout form{display:flex;gap:12px}
+#confirm-signout button{flex:1;font-size:15px;height:44px;font-weight:650;border-radius:14px}
+#confirm-exit{background:#a13c2d;color:#fffaf5}
 @media(max-width:800px){
-  #account-trigger{padding:0;margin-left:0;width:40px}
-  #account-trigger::before,.account-label{display:none}
+  #account-trigger{padding:0 3px}
+  #account-trigger>svg,#account-trigger:not(.signed-in) .account-label{display:none}
   #account{transform-origin:calc(100% - 35px) top}
+}
+@media(max-width:530px){
+  #account-trigger.signed-in .avatar{display:none}
+  #account-trigger.signed-in{font-size:12px;letter-spacing:-.03em;padding:0 2px;color:var(--accent)}
+}
+@media(max-width:440px){
+  #account-trigger{padding:0 2px}
+  #account-trigger .avatar{width:30px;height:30px}
+}
+@media(max-width:380px){
+  .session{padding:13px}
+  .session dl div+div{padding-left:11px}
+  .session dd{font-size:14px}
+  .account-user{gap:12px}
+  .account-user .avatar{width:56px;height:56px;font-size:28px;border-radius:16px}
+  #account .account-user small,.account-bottom span{font-size:12px}
+  #signout{padding:0 10px}
 }
 @media(max-width:660px){
   #account{inset:82px 4% auto auto;max-height:calc(100dvh - 98px);padding:0 22px 20px;border-radius:24px}
@@ -77,32 +146,44 @@ body:has(#account[open]){overflow:hidden}
   .account-brand{left:20px;top:15px}
   #account-close{top:14px;right:14px}
   #account h2{margin-top:21px;font-size:30px}
-  #account-trigger{height:36px;width:36px;margin-left:0}
-  .avatar{width:29px;height:29px}
-  .avatar::before{inset:-3px}
-  #account-trigger .avatar svg{width:16px}
 }
 @media(max-height:620px){
   #account{inset:10px 3.5% auto auto;max-height:calc(100dvh - 20px)}
   .account-cover{height:93px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .avatar::before{animation:orbit-ring 10s linear infinite}
-  .avatar{transition:transform .45s cubic-bezier(.2,1.6,.35,1)}
-  #account-trigger:is(:hover,:focus-visible) .avatar{transform:scale(1.1) rotate(-7deg)}
+  #account-trigger:hover .avatar{transform:translateY(-1px)}
   #account-trigger:active .avatar{transform:scale(.92)}
+  #account-trigger,#account-trigger>svg,.avatar::after{transition:transform .3s,background .25s}
+  #account-trigger:hover .avatar::after{transform:translateY(-8%) scale(1.15)}
+  #confirm-signout[open]{animation:confirm-in .38s cubic-bezier(.2,.9,.28,1.18)}
+  #confirm-signout[open] .exit-icon{animation:icon-in .48s .06s both}
+  #confirm-signout[open] form{animation:reveal-account .28s .14s both}
   #account[open]{animation:account-in .42s cubic-bezier(.19,.96,.31,1.15)}
-  #account[open]::backdrop{animation:veil .22s ease-out}
-  #account[open] .account-cover canvas{animation:panorama .8s ease-out}
+  :is(#account,#confirm-signout)[open]::backdrop{animation:veil .22s ease-out}
+  :is(#account,#confirm-signout)[open].closing{animation:panel-out .2s ease-in forwards;pointer-events:none}
+  :is(#account,#confirm-signout)[open].closing::backdrop{animation:veil .2s ease-in reverse forwards}
+  #account[open] .account-cover canvas{animation:panorama 14s ease-in-out infinite alternate}
+  #account[open] .flock{animation:glide 24s linear -6s infinite}
+  .flock path{animation:flap 1.7s ease-in-out infinite}
+  .flock path:nth-child(2){animation-delay:-.45s;animation-duration:2s}
+  .flock path:nth-child(3){animation-delay:-1.1s}
+  .flock path:nth-child(4){animation-delay:-.8s;animation-duration:1.5s}
   #account[open] :is(h2,form,section){animation:reveal-account .32s .09s both}
   #account[open] :is(form,section){animation-delay:.15s}
-  .field{transition:box-shadow .2s,border-color .2s}
-  .account-action svg{transition:transform .25s}
-  .account-action:hover svg{transform:translateX(4px)}
-  @keyframes orbit-ring{to{transform:rotate(360deg)}}
+  @keyframes confirm-in{from{opacity:0;transform:translateY(26px) scale(.88)}}
+  @keyframes icon-in{from{opacity:0;transform:scale(.6) rotate(-18deg)}65%{transform:scale(1.09) rotate(4deg)}}
+  @keyframes panel-out{to{opacity:0;transform:translateY(-9px) scale(.92)}}
   @keyframes account-in{from{opacity:0;transform:translateY(-20px) scale(.79)}}
   @keyframes veil{from{opacity:0}}
-  @keyframes panorama{from{transform:translateY(14px) scale(1.12)}}
+  @keyframes panorama{from{transform:scale(1.09) translateX(-3%)}to{transform:scale(1.12) translateX(4%)}}
+  @keyframes glide{
+    0%{transform:translate(-210%,15%)}
+    35%{transform:translate(85%,-17%)}
+    65%{transform:translate(315%,10%)}
+    100%{transform:translate(580%,-24%)}
+  }
+  @keyframes flap{0%,55%,100%{transform:scaleY(1)}78%{transform:scaleY(-.35)}}
   @keyframes reveal-account{from{opacity:0;transform:translateY(9px)}}
 }
 @media print{#account-trigger,#account{display:none}}

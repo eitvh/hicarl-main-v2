@@ -1,15 +1,12 @@
-﻿import '@fontsource-variable/dm-sans/index.css'
-import {createIcons, MapPin, Moon, Sun, BookMarked, ChevronRight, UserRound, LockKeyhole, Eye, EyeOff, LogIn, LogOut, X} from 'lucide'
-import './account.css'
+import {createIcons, MapPin, Moon, Sun, BookMarked, ChevronRight, UserRound, LogOut, ChevronDown, PanelsTopLeft, Clock3, ShieldCheck, X} from 'lucide'
 import {initAccount} from './account'
-import '@fontsource-variable/space-grotesk/index.css'
 import {initTrail} from './trail'
 import {initMusic} from './music'
 import {initPreviews,initWordmark} from './header'
 import {paint} from './landscape'
 import {paintFrames} from './theme'
 
-createIcons({icons:{MapPin, Moon, Sun, BookMarked, ChevronRight, UserRound, LockKeyhole, Eye, EyeOff, LogIn, LogOut, X}})
+createIcons({icons:{MapPin, Moon, Sun, BookMarked, ChevronRight, UserRound, LogOut, ChevronDown, PanelsTopLeft, Clock3, ShieldCheck, X}})
 initAccount()
 initMusic(document.querySelector('#music'))
 const canvas = document.querySelector('#landscape')
@@ -23,8 +20,7 @@ function syncHeader(){header.classList.toggle('scrolled',scrollY>60)}
 syncHeader()
 window.addEventListener('scroll',syncHeader,{passive:true})
 initPreviews()
-let world, dark=false
-try { dark=localStorage.getItem('hicarl-landscape')==='dark' } catch {}
+let world, dark=document.documentElement.classList.contains('dark')
 function refresh(){paint(canvas,dark,world)}
 function apply(){
   document.documentElement.classList.toggle('dark',dark)
@@ -34,6 +30,9 @@ function apply(){
   refresh()
 }
 apply()
+// The canvas fallback is ready. Don't wait for WebGL or authentication.
+Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,200))])
+  .then(()=>document.documentElement.classList.remove('preparing'))
 new ResizeObserver(refresh).observe(canvas)
 import('./world').then(({createWorld})=>{
   world=createWorld(canvas,reduced)

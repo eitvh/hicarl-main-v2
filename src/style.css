@@ -1,4 +1,8 @@
-﻿:root{
+@import '@fontsource-variable/dm-sans/index.css';
+@import '@fontsource-variable/space-grotesk/index.css';
+@import './account.css';
+
+:root{
   --paper:#faf8f0;
   --ink:#222e27;
   --accent:#38634b;
@@ -59,7 +63,8 @@ header{
 header.scrolled{height:58px;top:10px;max-width:980px;width:88%}
 #silk{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
-  header{transition:width .48s,max-width .48s,height .4s,top .4s;animation:header-arrive .8s .12s backwards}
+  header{transition:width .48s,max-width .48s,height .4s,top .4s}
+  html:not(.reloading) header{animation:header-arrive .8s .12s backwards}
   .brand{transition:width .4s}
   @keyframes header-arrive{from{opacity:0;transform:translateY(-18px) scale(.98)}}
 }
@@ -263,8 +268,11 @@ footer{gap:14px}
 }
 .preview-details strong{color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){
-  #preview{animation:preview-in .2s ease-out}
-  @keyframes preview-in{from{opacity:0;transform:translateY(var(--from)) scale(.97)}}
+  #preview{transition:opacity .2s,transform .2s ease-out}
+  #preview[inert]{opacity:0;transform:translateY(var(--from)) scale(.95)}
+  @starting-style{
+    #preview:not([hidden]){opacity:0;transform:translateY(var(--from)) scale(.95)}
+  }
 }
 @media(max-width:660px){
   .intro{margin:25px auto}

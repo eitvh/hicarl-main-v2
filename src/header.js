@@ -49,11 +49,15 @@ export function initPreviews(){
     card.style.top=(above?rect.top-12-card.offsetHeight:rect.bottom+12)+'px'
     card.style.setProperty('--from',above?'6px':'-6px')
   }
-  function close(){
+  async function close(){
     clearTimeout(timer)
-    current?.setAttribute('aria-expanded','false')
+    if(!current)return
+    current.setAttribute('aria-expanded','false')
     current=null
-    card.hidden=true
+    card.inert=true
+    const exit=card.getAnimations().find(animation=>animation.transitionProperty==='opacity')
+    if(exit)await exit.finished.catch(()=>{})
+    if(!current)card.hidden=true
   }
   function delay(){
     clearTimeout(timer)
@@ -72,6 +76,7 @@ export function initPreviews(){
     card.querySelector('.preview-details strong').textContent='View '+name
     link.setAttribute('aria-expanded','true')
     card.hidden=false
+    card.inert=false
     position()
   }
   for(const link of links){

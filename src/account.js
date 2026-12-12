@@ -1,49 +1,51 @@
-﻿import {paint} from './landscape'
+import {paint} from './landscape'
 
-// Demo only. Replace this local UI state with server authentication before
-// loading any private data. Only the sign-in timestamp is kept in the tab.
-export function initAccount(){
+export async function initAccount(){
   const dialog=document.querySelector('#account')
   const trigger=document.querySelector('#account-trigger')
   const form=dialog.querySelector('#signin')
   const info=dialog.querySelector('#account-info')
-  const username=form.querySelector('#username')
-  const password=form.querySelector('#password')
-  const reveal=form.querySelector('#reveal-password')
+  const login=form.querySelector('button')
   const error=form.querySelector('#login-error')
   const logout=info.querySelector('#signout')
-  const key='hicarl-demo-signed-in-at'
-  let signedInAt=0
-  try{
-    const saved=Number(sessionStorage.getItem(key))
-    if(saved>0&&saved<=Date.now())signedInAt=saved
-  }catch{}
+  const accountName=info.querySelector('#account-name')
+  const confirmation=document.querySelector('#confirm-signout')
+  const logoutError=info.querySelector('#logout-error')
+  let auth,owner=false,revision=0
 
-  function resetForm(){
-    form.reset()
-    password.type='password'
-    reveal.setAttribute('aria-pressed','false')
-    error.textContent=''
-  }
-  function update(){
-    const signedIn=Boolean(signedInAt)
-    const label=signedIn?'Account':'Sign in'
+  function update(claims,user){
+    owner=Boolean(claims)
+    const profile=claims?.user_metadata
+    const name=owner?String(profile?.full_name||profile?.name||'Owner').trim():''
+    const label=owner?name.split(/\s+/)[0]:'Sign in'
+    accountName.textContent=name
     trigger.querySelector('.account-label').textContent=label
-    trigger.setAttribute('aria-label',label)
-    trigger.title=label
-    trigger.classList.toggle('signed-in',signedIn)
-    dialog.querySelector('h2').textContent=signedIn?'Your account':'Welcome back'
-    form.hidden=signedIn
-    info.hidden=!signedIn
-    const time=info.querySelector('time')
-    time.textContent=signedIn?new Date(signedInAt).toLocaleTimeString([],{
-      hour:'numeric',minute:'2-digit'
-    }):''
+    trigger.setAttribute('aria-label',owner?name:label)
+    trigger.classList.toggle('signed-in',owner)
+    dialog.setAttribute('aria-labelledby',owner?'account-name':'account-heading')
+    form.hidden=owner
+    info.hidden=!owner
+    trigger.querySelector('b').textContent=name[0]||''
+    info.querySelector('.avatar').textContent=name[0]||''
+    for(const avatar of document.querySelectorAll('.avatar')){
+      avatar.querySelector('img')?.remove()
+      const src=profile?.avatar_url||profile?.picture
+      if(!/^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(src))continue
+      const image=new Image()
+      image.alt=''
+      image.referrerPolicy='no-referrer'
+      image.onerror=()=>image.remove()
+      image.src=src
+      avatar.append(image)
+    }
+    info.querySelector('time').textContent=owner?new Date(user.last_sign_in_at||claims.iat*1000)
+      .toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''
+    if(!owner&&confirmation.open)confirmation.close('cancel')
   }
   update()
   const cover=dialog.querySelector('canvas')
   function drawCover(){
-    if(dialog.open)paint(cover,document.documentElement.classList.contains('dark'))
+    if(dialog.open)paint(cover,document.documentElement.classList.contains('dark'),null,false)
   }
   new ResizeObserver(drawCover).observe(cover)
   trigger.onclick=()=>{
@@ -51,42 +53,127 @@ export function initAccount(){
     dialog.showModal()
     drawCover()
     dialog.scrollTop=0
-    if(!signedInAt)username.focus()
+    if(owner)accountName.focus({preventScroll:true})
+    else login.focus()
   }
-  dialog.querySelector('#account-close').onclick=()=>dialog.close()
+  async function dismiss(panel,value='cancel'){
+    if(!panel.open||panel.classList.contains('closing'))return
+    panel.classList.add('closing')
+    const exit=panel.getAnimations().find(animation=>animation.animationName==='panel-out')
+    if(exit)await exit.finished.catch(()=>{})
+    panel.close(value)
+    panel.classList.remove('closing')
+  }
+  dialog.querySelector('#account-close').onclick=()=>dismiss(dialog)
   dialog.onclose=()=>{
     trigger.setAttribute('aria-expanded','false')
-    resetForm()
+    logoutError.textContent=''
   }
-  dialog.onclick=event=>{
-    if(event.target!==dialog)return
-    const {left,right,top,bottom}=dialog.getBoundingClientRect()
-    if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)dialog.close()
-  }
-  reveal.onclick=()=>{
-    const show=password.type==='password'
-    password.type=show?'text':'password'
-    reveal.setAttribute('aria-pressed',String(show))
-  }
-  form.oninput=()=>{error.textContent=''}
-  form.onsubmit=event=>{
-    event.preventDefault()
-    if(username.value.trim()!=='admin'||password.value!=='123456'){
-      error.textContent='Incorrect username or password.'
-      password.focus()
-      password.select()
-      return
+  for(const panel of [dialog,confirmation]){
+    panel.oncancel=event=>{
+      event.preventDefault()
+      dismiss(panel)
     }
-    signedInAt=Date.now()
-    try{sessionStorage.setItem(key,String(signedInAt))}catch{}
-    resetForm()
-    update()
-    logout.focus()
+    panel.onclick=event=>{
+      if(event.target!==panel)return
+      const {left,right,top,bottom}=panel.getBoundingClientRect()
+      if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)dismiss(panel)
+    }
   }
   logout.onclick=()=>{
-    signedInAt=0
-    try{sessionStorage.removeItem(key)}catch{}
-    update()
-    dialog.close()
+    if(dialog.classList.contains('closing'))return
+    confirmation.returnValue='cancel'
+    confirmation.showModal()
   }
+  confirmation.querySelector('form').onsubmit=event=>{
+    event.preventDefault()
+    dismiss(confirmation,event.submitter?.value)
+  }
+  confirmation.onclose=async()=>{
+    if(confirmation.returnValue!=='signout')return
+
+    logout.disabled=true
+    logoutError.textContent=''
+    try{
+      const result=await auth.signOut({scope:'local'})
+      if(result.error)throw result.error
+      await dismiss(dialog)
+    }catch{
+      logoutError.textContent='Sign-out failed. Check your connection and try again.'
+    }finally{logout.disabled=false}
+  }
+
+  const params=new URLSearchParams(location.search)
+  const code=params.get('code')
+  const denied=params.has('error')||new URLSearchParams(location.hash.slice(1)).has('error')
+  if(code||denied){
+    history.replaceState(history.state,'',location.pathname)
+    trigger.click()
+  }
+  const rejected='Sign-in was unsuccessful. Use the approved Google account and try again.'
+  async function verify(session){
+    const request=++revision
+    if(!session){
+      update()
+      return
+    }
+    try{
+      const {data,error:invalid}=await auth.getClaims(session.access_token)
+      if(request!==revision)return
+      if(invalid||!data)throw invalid
+      const claims=data.claims
+      if(claims.workspace_owner!==true||claims.app_metadata?.provider!=='google'){
+        update()
+        error.textContent='Workspace access was not granted. Check the owner and Supabase hooks.'
+        await auth.signOut({scope:'local'})
+        return
+      }
+      error.textContent=''
+      update(claims,session.user)
+      if(dialog.open)accountName.focus({preventScroll:true})
+    }catch{
+      if(request===revision){
+        update()
+        error.textContent='Could not verify your session. Please sign in again.'
+      }
+    }
+  }
+
+  try{
+    const url=import.meta.env.VITE_SUPABASE_URL
+    const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    if(!url||!key?.startsWith('sb_publishable_'))throw new Error('Missing Supabase config')
+    const {createClient}=await import('@supabase/supabase-js')
+    auth=createClient(url,key,{auth:{
+      flowType:'pkce',storage:sessionStorage,detectSessionInUrl:false
+    }}).auth
+    if(denied)error.textContent=rejected
+    else if(code){
+      const result=await auth.exchangeCodeForSession(code)
+      if(result.error)error.textContent=rejected
+    }
+    auth.onAuthStateChange((event,session)=>{
+      // Run verification outside the Supabase auth lock.
+      setTimeout(()=>verify(session),0)
+    })
+    login.disabled=false
+  }catch{
+    error.textContent='Google sign-in is unavailable. Check the workspace configuration and browser storage.'
+    return
+  }
+  login.onclick=async()=>{
+    if(dialog.classList.contains('closing'))return
+    login.disabled=true
+    error.textContent=''
+    try{
+      const result=await auth.signInWithOAuth({
+        provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}
+      })
+      if(result.error)throw result.error
+    }catch{
+      error.textContent='Could not start Google sign-in. Please try again.'
+      login.disabled=false
+    }
+  }
+  window.addEventListener('pageshow',()=>{login.disabled=false})
 }

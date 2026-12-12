@@ -1,9 +1,32 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8f0">
+  <script>
+    // Restore the page color before the first paint.
+    (() => {
+      const root = document.documentElement
+      try {
+        if (localStorage.getItem('hicarl-landscape') === 'dark') {
+          root.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').content = '#17282b'
+        }
+      } catch {}
+      if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+        root.classList.add('reloading')
+      }
+      root.classList.add('preparing')
+      // Keep public links accessible even if the application fails to load.
+      setTimeout(() => root.classList.remove('preparing'), 1500)
+    })()
+  </script>
+  <style>
+    html { background: #faf8f0 }
+    html.dark { background: #17282b; color-scheme: dark }
+    .preparing body { visibility: hidden }
+  </style>
   <title>Hicarl | Workspace</title>
   <meta name="description" content="Explore my software projects and open the tools I use in my workspace.">
   <link rel="canonical" href="https://hicarl-main-v2.vercel.app/">
@@ -44,6 +67,7 @@
     <button id="account-trigger" type="button" aria-haspopup="dialog" aria-controls="account" aria-expanded="false" aria-label="Sign in">
       <span class="avatar" aria-hidden="true"><i data-lucide="user-round"></i><b>A</b></span>
       <span class="account-label">Sign in</span>
+      <i data-lucide="chevron-down"></i>
     </button>
   </header>
   <main>
@@ -75,35 +99,57 @@
   <dialog id="account" aria-labelledby="account-heading">
     <div class="account-cover">
       <canvas aria-hidden="true"></canvas>
+      <svg class="flock" viewBox="0 0 70 23" aria-hidden="true">
+        <path d="M2 8Q6 7 8 12Q10 6 14 6"/>
+        <path d="M12 13Q20 12 23 19Q27 9 34 10"/>
+        <path d="M34 7Q41 6 43 13Q46 5 52 4"/>
+        <path d="M52 15Q57 14 59 19Q62 12 67 12"/>
+      </svg>
       <div class="account-brand"><img src="/logo.svg" width="32" height="32" alt="">Hicarl Workspace</div>
       <button id="account-close" type="button" aria-label="Close account panel"><i data-lucide="x"></i></button>
     </div>
-    <h2 id="account-heading">Welcome back</h2>
-    <form id="signin" method="dialog">
-      <p>Sign in to your workspace account.</p>
-      <label for="username">Username</label>
-      <div class="field"><i data-lucide="user-round"></i>
-        <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter username" required>
-      </div>
-      <label for="password">Password</label>
-      <div class="field"><i data-lucide="lock-keyhole"></i>
-        <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
-        <button id="reveal-password" type="button" aria-label="Show password" aria-pressed="false">
-          <i data-lucide="eye"></i><i data-lucide="eye-off"></i>
-        </button>
-      </div>
+    <section id="signin">
+      <h2 id="account-heading">Welcome back</h2>
+      <p>Sign in to your private workspace.</p>
+      <button class="account-action" type="button" disabled>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#4285F4" d="M45 24.5c0-1.6-.14-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.7 36.8 45 31.3 45 24.5Z"/>
+          <path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.5-5.4l-7.1-5.5A13.2 13.2 0 0 1 11.5 28H4.2v5.7A22 22 0 0 0 24 46Z"/>
+          <path fill="#FBBC05" d="M11.5 28a13 13 0 0 1 0-8v-5.7H4.2a22 22 0 0 0 0 19.4Z"/>
+          <path fill="#EA4335" d="M24 10.7c3.23 0 6.13 1.11 8.4 3.28l6.3-6.3A21 21 0 0 0 24 2 22 22 0 0 0 4.2 14.3l7.3 5.7A13.2 13.2 0 0 1 24 10.7Z"/>
+        </svg>
+        Continue with Google
+      </button>
       <p id="login-error" role="alert"></p>
-      <button class="account-action" type="submit">Sign in <i data-lucide="log-in"></i></button>
-    </form>
-    <section id="account-info" hidden>
-      <div class="account-user"><span>A</span><div><strong>admin</strong><small>Workspace administrator</small></div></div>
-      <dl>
-        <dt>Session</dt><dd>Current tab</dd>
-        <dt>Signed in</dt><dd><time id="login-time"></time></dd>
-      </dl>
-      <button id="signout" class="account-action" type="button"><i data-lucide="log-out"></i>Sign out</button>
+      <small>Only the workspace owner can sign in.</small>
     </section>
-    <small class="demo-note">Demo account · Use test credentials only</small>
+    <section id="account-info" hidden>
+      <div class="account-user">
+        <span class="avatar" aria-hidden="true">A</span>
+        <div><h2 id="account-name" tabindex="-1"></h2><small>Workspace owner</small></div>
+      </div>
+      <div class="session">
+        <div class="session-title"><strong>Current session</strong><span>Active</span></div>
+        <dl>
+          <div><dt><i data-lucide="panels-top-left"></i>Access</dt><dd>This tab only</dd></div>
+          <div><dt><i data-lucide="clock-3"></i>Signed in</dt><dd><time id="login-time"></time></dd></div>
+        </dl>
+      </div>
+      <p id="logout-error" role="alert"></p>
+      <div class="account-bottom">
+        <span><i data-lucide="shield-check"></i>Google account</span>
+        <button id="signout" type="button" aria-haspopup="dialog"><i data-lucide="log-out"></i>Sign out</button>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="confirm-signout" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+    <div class="exit-icon"><i data-lucide="log-out"></i></div>
+    <h2 id="confirm-title">Sign out of Hicarl?</h2>
+    <p id="confirm-copy">This ends your session in this tab. You can still open public workspace links.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="signout" id="confirm-exit">Sign out</button>
+    </form>
   </dialog>
   <canvas id="landscape" aria-hidden="true"></canvas>
   <footer>
