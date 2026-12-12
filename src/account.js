@@ -17,10 +17,10 @@ export async function initAccount(){
     owner=Boolean(claims)
     const profile=claims?.user_metadata
     const name=owner?String(profile?.full_name||profile?.name||'Owner').trim():''
-    const label=owner?name.split(/\s+/)[0]:'Sign in'
+    const label=owner?'Hafiz Haiqal':'Sign in'
     accountName.textContent=name
     trigger.querySelector('.account-label').textContent=label
-    trigger.setAttribute('aria-label',owner?name:label)
+    trigger.setAttribute('aria-label',label)
     trigger.classList.toggle('signed-in',owner)
     dialog.setAttribute('aria-labelledby',owner?'account-name':'account-heading')
     form.hidden=owner

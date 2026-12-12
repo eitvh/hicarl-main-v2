@@ -64,7 +64,7 @@ header.scrolled{height:58px;top:10px;max-width:980px;width:88%}
 #silk{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   header{transition:width .48s,max-width .48s,height .4s,top .4s}
-  html:not(.reloading) header{animation:header-arrive .8s .12s backwards}
+  header.arriving{animation:header-arrive .65s ease-out backwards}
   .brand{transition:width .4s}
   @keyframes header-arrive{from{opacity:0;transform:translateY(-18px) scale(.98)}}
 }
@@ -139,7 +139,19 @@ em svg{position:absolute;left:4%;width:102%;bottom:0}
 }
 body > canvas:not(#silk){position:absolute;bottom:0;left:0;height:49%;width:100%;z-index:-1;pointer-events:none}
 footer{margin-top:auto;padding:0 0 30px;color:#f7f6eb;gap:28px;font-size:14px}
-footer span{margin-right:auto}
+.footer-info,footer nav{display:flex;align-items:center;gap:18px}
+.footer-info{margin-right:auto}
+footer nav a{min-height:38px;font-weight:550}
+footer nav a:hover,footer nav a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){
+  footer{flex-wrap:wrap;justify-content:center}
+  .footer-info{order:1;flex-basis:100%;justify-content:center;gap:12px}
+  footer nav{gap:12px}
+}
+@media(max-width:360px){
+  .footer-info,footer nav{gap:8px}
+  .footer-info{font-size:11px}
+}
 @media(max-width:660px){
   body{min-height:max(100svh,660px)}
   main{margin-top:max(85px,calc(32svh - 125px))}
@@ -167,6 +179,13 @@ footer span{margin-right:auto}
 #theme[aria-checked=true] svg:last-child{color:#ffdc9b;transform:rotate(90deg)}
 .dark #theme svg:first-child{color:#17372f;transform:rotate(-22deg)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto;types:page}
+  html:active-view-transition-type(page)::view-transition-old(root){animation:page-out .22s ease-in both}
+  html:active-view-transition-type(page)::view-transition-new(root){animation:page-in .38s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes page-out{to{opacity:0;transform:scale(.98)}}
+  @keyframes page-in{from{opacity:0;transform:translateY(15px)}}
+}
 @media(prefers-reduced-motion:reduce){
   #theme::before,#theme svg,footer a,footer svg,.portfolio svg{transition:none}
 }

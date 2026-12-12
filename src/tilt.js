@@ -16,6 +16,7 @@ export function deviceTilt(reduced){
   if(!sensor||!touch||!window.isSecureContext)return tilt
 
   const button=document.querySelector('#tilt')
+  if(!button)return tilt
   const label=button.querySelector('span')
   const status=document.querySelector('#tilt-status')
   let enabled=true,authorized=typeof sensor.requestPermission!=='function'

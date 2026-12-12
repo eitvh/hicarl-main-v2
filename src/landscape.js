@@ -1,12 +1,16 @@
 ﻿// The same terrain and tree positions drive the 3D scene and its static fallback.
-export function paint(canvas,dark,world,drawBirds=true){
+export function paint(canvas,dark,world,drawBirds=true,layers){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
   const scale=Math.min(devicePixelRatio,2)
-  canvas.width=w*scale
-  canvas.height=h*scale
-  const ctx=canvas.getContext('2d',{willReadFrequently:true})
-  ctx.scale(scale,scale)
+  function prepare(target){
+    target.width=w*scale
+    target.height=h*scale
+    const context=target.getContext('2d',{willReadFrequently:true})
+    context.scale(scale,scale)
+    return context
+  }
+  let ctx=prepare(canvas)
   let seed=581
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const sky=ctx.createLinearGradient(0,0,0,h*.7)
@@ -62,6 +66,8 @@ export function paint(canvas,dark,world,drawBirds=true){
   ]
   world?.begin(w,h,dark)
   ridges.forEach((ridge,index)=>{
+    // Split the cover at ridge boundaries so motion never redraws the terrain.
+    if(layers?.[index])ctx=prepare(layers[index])
     const heights=[]
     let jitter=0
     for(let x=0;x<=w;x++){

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f0">
+  <title>Privacy Policy | Hicarl Workspace</title>
+  <meta name="description" content="How Hicarl Workspace handles Google sign-in, account information and browser preferences.">
+  <link rel="canonical" href="https://hicarl-main-v2.vercel.app/privacy">
+  <link rel="icon" href="/logo.svg">
+  <script>
+    try {
+      document.documentElement.classList.toggle('dark', localStorage.getItem('hicarl-landscape') === 'dark')
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/legal.css">
+  <script type="module" src="/src/legal.js"></script>
+</head>
+<body class="legal">
+  <header>
+    <a href="/" aria-label="Hicarl home" class="brand"><span class="wordmark" aria-hidden="true">hicarl<b>.</b></span></a>
+    <a class="back-home" href="/"><i data-lucide="undo-2"></i><span>Workspace</span></a>
+    <button id="theme" role="switch" aria-label="Light mode" aria-checked="true"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
+  </header>
+  <main>
+    <div class="legal-cover">
+      <div class="cover-scene" aria-hidden="true">
+        <canvas></canvas>
+        <svg class="flock" viewBox="0 0 90 28">
+          <path d="M2 13Q7 12 10 18Q13 11 18 11"/>
+          <path d="M20 19Q28 18 32 26Q37 16 45 16"/>
+          <path d="M38 5Q45 4 48 12Q51 4 59 3"/>
+          <path d="M68 12Q74 11 77 17Q80 10 86 10"/>
+        </svg>
+      </div>
+      <div class="legal-kicker"><i data-lucide="shield-check"></i> Hicarl Workspace</div>
+      <h1>Privacy <em>Policy</em></h1>
+      <div class="byline">Updated <time datetime="2026-12-12">12 December 2026</time></div>
+    </div>
+    <div class="reading-layout">
+      <nav class="contents" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#google"><span>01</span>Google account</a>
+        <a href="#storage"><span>02</span>Storage & retention</a>
+        <a href="#providers"><span>03</span>Service providers</a>
+        <a href="#requests"><span>04</span>Data requests</a>
+      </nav>
+      <article>
+        <p class="intro">Hicarl Workspace is a personal site run by Hafiz Haiqal. You can browse the public pages and follow project links without signing in. Google sign-in is reserved for the workspace owner.</p>
+        <section id="google">
+          <h2><i data-lucide="user-round"></i>Google account information</h2>
+          <p>When you choose Continue with Google, Google shares your account identifier, email address and basic profile information with Supabase, the authentication service. Supabase checks the account against the approved owner and manages the sign-in session.</p>
+          <p>The workspace uses the owner’s name, profile photo and sign-in time to display the account panel. Loading the photo makes a request to Google. The site does not request access to Gmail messages, contacts or Drive files.</p>
+        </section>
+        <section id="storage">
+          <h2><i data-lucide="database"></i>Storage and retention</h2>
+          <p>Supabase stores the owner’s account record until it is deleted. The browser stores session credentials in tab storage. Signing out clears the local session. Closing the tab normally clears its storage as well. Neither action deletes the account record.</p>
+          <p>Your theme and tilt preferences stay in local storage until you change them or clear site data. Pointer movement and device orientation are processed on your device to animate the landscape.</p>
+        </section>
+        <section id="providers">
+          <h2><i data-lucide="globe"></i>Service providers</h2>
+          <p>Vercel hosts the site. Vercel, Supabase and Google may process technical information such as your IP address, browser details and request times when you use their services. Hicarl Workspace does not sell Google account data or use it for advertising.</p>
+          <p>External sites have their own privacy policies. You can review or remove the Google connection in your <a href="https://myaccount.google.com/connections">Google Account settings</a>. Removing access does not delete the Supabase account record.</p>
+        </section>
+        <section id="requests">
+          <h2><i data-lucide="mail"></i>Questions and deletion requests</h2>
+          <p>To ask about your information or request access, correction or deletion, contact <a href="https://www.linkedin.com/in/hafizhaiqall">Hafiz Haiqal on LinkedIn</a>. Please leave passwords and sign-in codes out of your message.</p>
+        </section>
+        <a class="return-home" href="/"><i data-lucide="undo-2"></i>Back to Workspace</a>
+      </article>
+    </div>
+  </main>
+  <canvas id="landscape" aria-hidden="true"></canvas>
+  <footer>
+    <div class="footer-info">
+      <span>© 2026 hicarl.</span>
+      <nav aria-label="Legal">
+        <a href="/privacy" aria-current="page">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f0">
+  <title>Terms of Service | Hicarl Workspace</title>
+  <meta name="description" content="Terms for using Hicarl Workspace, its public links and private account features.">
+  <link rel="canonical" href="https://hicarl-main-v2.vercel.app/terms">
+  <link rel="icon" href="/logo.svg">
+  <script>
+    try {
+      document.documentElement.classList.toggle('dark', localStorage.getItem('hicarl-landscape') === 'dark')
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/legal.css">
+  <script type="module" src="/src/legal.js"></script>
+</head>
+<body class="legal">
+  <header>
+    <a href="/" aria-label="Hicarl home" class="brand"><span class="wordmark" aria-hidden="true">hicarl<b>.</b></span></a>
+    <a class="back-home" href="/"><i data-lucide="undo-2"></i><span>Workspace</span></a>
+    <button id="theme" role="switch" aria-label="Light mode" aria-checked="true"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
+  </header>
+  <main>
+    <div class="legal-cover">
+      <div class="cover-scene" aria-hidden="true">
+        <canvas></canvas>
+        <svg class="flock" viewBox="0 0 90 28">
+          <path d="M2 13Q7 12 10 18Q13 11 18 11"/>
+          <path d="M20 19Q28 18 32 26Q37 16 45 16"/>
+          <path d="M38 5Q45 4 48 12Q51 4 59 3"/>
+          <path d="M68 12Q74 11 77 17Q80 10 86 10"/>
+        </svg>
+      </div>
+      <div class="legal-kicker"><i data-lucide="book-open"></i> Hicarl Workspace</div>
+      <h1>Terms of <em>Service</em></h1>
+      <div class="byline">Updated <time datetime="2026-12-12">12 December 2026</time></div>
+    </div>
+    <div class="reading-layout">
+      <nav class="contents" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#access"><span>01</span>Access</a>
+        <a href="#usage"><span>02</span>Using the site</a>
+        <a href="#projects"><span>03</span>External links</a>
+        <a href="#changes"><span>04</span>Updates</a>
+        <a href="#contact"><span>05</span>Privacy & contact</a>
+      </nav>
+      <article>
+        <p class="intro">Hicarl Workspace is a personal website maintained by Hafiz Haiqal. These terms cover your use of the public site and its private account features.</p>
+        <section id="access">
+          <h2><i data-lucide="key-round"></i>Public pages and private access</h2>
+          <p>You can browse the public pages, explore projects and follow links without an account. The workspace account panel is reserved for the owner. Choosing a Google account does not grant permission to access private features.</p>
+        </section>
+        <section id="usage">
+          <h2><i data-lucide="shield-check"></i>Using the site</h2>
+          <p>Use the site lawfully. Do not attempt to bypass sign-in restrictions, access someone else’s information, disrupt the service or interfere with other visitors.</p>
+        </section>
+        <section id="projects">
+          <h2><i data-lucide="external-link"></i>Projects and external links</h2>
+          <p>Links to the portfolio, Cloudbreakr Workspace, GitHub and LinkedIn take you to separate sites. Their terms and privacy policies apply there. If you reuse code from a linked project, check the license in its repository.</p>
+        </section>
+        <section id="changes">
+          <h2><i data-lucide="calendar-days"></i>Availability and changes</h2>
+          <p>Features and project links may change or become unavailable. If these terms change, the updated version and date will appear on this page.</p>
+        </section>
+        <section id="contact">
+          <h2><i data-lucide="mail"></i>Privacy and contact</h2>
+          <p>Read the <a href="/privacy">Privacy Policy</a> for details about Google sign-in and browser storage. For questions about these terms, contact <a href="https://www.linkedin.com/in/hafizhaiqall">Hafiz Haiqal on LinkedIn</a>.</p>
+        </section>
+        <a class="return-home" href="/"><i data-lucide="undo-2"></i>Back to Workspace</a>
+      </article>
+    </div>
+  </main>
+  <canvas id="landscape" aria-hidden="true"></canvas>
+  <footer>
+    <div class="footer-info">
+      <span>© 2026 hicarl.</span>
+      <nav aria-label="Legal">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms" aria-current="page">Terms of Service</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -63,19 +63,24 @@ body:has(#account[open]){overflow:hidden}
 .account-action svg{width:22px;height:22px}
 .account-action:active{transform:translateY(2px);box-shadow:0 1px #b8c8b8}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.account-label{max-width:6em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#account-name{overflow-wrap:anywhere}
-@media(max-width:530px){.account-label{max-width:3.3em}}
+.account-label{max-width:21em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#account-name{overflow-wrap:anywhere;text-wrap:balance}
+@media(max-width:880px){
+  .signed-in .account-label{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    max-width:13em;white-space:normal;text-align:left;text-wrap:balance;font-size:13px;line-height:1.2;
+  }
+}
 #account small{display:block;color:var(--muted);margin-top:4px;font-size:13px}
 #account #signin small{text-align:center;margin-top:16px;font-size:12px}
 #account-info{position:relative}
-.account-user{gap:15px;align-items:flex-end;padding-bottom:22px;margin-top:-18px}
+.account-user{gap:15px;padding:20px 0 22px}
 .account-user .avatar{
-  width:67px;height:67px;flex:none;border-radius:20px;font-size:33px;font-weight:650;
+  width:72px;height:72px;flex:none;border-radius:20px;font-size:33px;font-weight:650;
   box-shadow:0 0 0 4px var(--paper),0 8px 18px #0a29182b,inset 0 1px 1px #ffffff55;
 }
-#account #account-name{font-size:27px;font-weight:700;margin:29px 0 0;letter-spacing:-.045em;outline:none}
-#account .account-user small{margin-top:2px;font-size:14px}
+#account #account-name{font-size:clamp(18px,5.4vw,23px);line-height:1.15;font-weight:700;margin:0;letter-spacing:-.04em;outline:none}
+#account .account-user small{margin-top:3px;font-size:14px;line-height:16px}
 .session{
   background:linear-gradient(135deg,var(--glass),transparent),color-mix(in srgb,var(--accent) 6%,var(--paper));
   border:1px solid var(--line);border-radius:20px;padding:16px 18px;
@@ -123,9 +128,8 @@ body:has(#account[open]){overflow:hidden}
   #account-trigger>svg,#account-trigger:not(.signed-in) .account-label{display:none}
   #account{transform-origin:calc(100% - 35px) top}
 }
-@media(max-width:530px){
-  #account-trigger.signed-in .avatar{display:none}
-  #account-trigger.signed-in{font-size:12px;letter-spacing:-.03em;padding:0 2px;color:var(--accent)}
+@media(max-width:700px){
+  #account-trigger.signed-in .account-label{display:none}
 }
 @media(max-width:440px){
   #account-trigger{padding:0 2px}
@@ -136,7 +140,7 @@ body:has(#account[open]){overflow:hidden}
   .session dl div+div{padding-left:11px}
   .session dd{font-size:14px}
   .account-user{gap:12px}
-  .account-user .avatar{width:56px;height:56px;font-size:28px;border-radius:16px}
+  .account-user .avatar{width:62px;height:62px;font-size:28px;border-radius:16px}
   #account .account-user small,.account-bottom span{font-size:12px}
   #signout{padding:0 10px}
 }
