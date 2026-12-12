@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8f0">
   <title>Hicarl | Workspace</title>
-  <meta name="description" content="Explore Hafiz Haiqal’s software projects and résumé in one place.">
+  <meta name="description" content="Explore my software projects and open the tools I use in my workspace.">
   <link rel="canonical" href="https://hicarl-main-v2.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="hicarl">
   <meta property="og:url" content="https://hicarl-main-v2.vercel.app/">
   <meta property="og:title" content="Hicarl | Workspace">
-  <meta property="og:description" content="Explore Hafiz Haiqal’s software projects and résumé in one place.">
+  <meta property="og:description" content="Explore my software projects and open the tools I use in my workspace.">
   <meta property="og:image" content="https://hicarl-main-v2.vercel.app/hicarl-forest-v2.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="Hafiz Haiqal, Software Engineer — hicarl">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hicarl | Workspace">
-  <meta name="twitter:description" content="Explore Hafiz Haiqal’s software projects and résumé in one place.">
+  <meta name="twitter:description" content="Explore my software projects and open the tools I use in my workspace.">
   <meta name="twitter:image" content="https://hicarl-main-v2.vercel.app/hicarl-forest-v2.jpg">
   <meta name="twitter:image:alt" content="Hafiz Haiqal, Software Engineer — hicarl">
   <link rel="icon" href="/logo.svg">
@@ -47,7 +47,16 @@
       <p>I build web apps and tools that simplify everyday tasks.</p>
     </div>
     <div class="actions">
-      <button class="btn" id="view"><i data-lucide="file-text"></i>View résumé</button>
+      <nav class="modules" aria-label="Workspace modules">
+        <div class="module">
+          <img src="/cloudbreakr-symbol.png" width="40" height="40" alt="">
+          <div>
+            <a class="module-open" href="https://hicarl-cloudbreakr-workspace.vercel.app/" target="_blank" rel="noopener noreferrer"><strong>Cloudbreakr Workspace</strong></a>
+            <a class="module-source" href="https://github.com/eitvh/hicarl-cloudbreakr-workspace" target="_blank" rel="noopener noreferrer"><i data-lucide="book-marked"></i>View on GitHub</a>
+          </div>
+          <i data-lucide="chevron-right"></i>
+        </div>
+      </nav>
       <button id="tilt" type="button" hidden aria-pressed="false" aria-describedby="tilt-status">
         <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
           <g transform="rotate(24 12 12)"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></g>
@@ -85,21 +94,5 @@
       </div>
     </a>
   </aside>
-<dialog id="resume" aria-labelledby="name">
-  <button id="close" aria-label="Close résumé"><i data-lucide="x"></i></button><h2 id="name">Hafiz Haiqal</h2>
-  <p>Software Engineer · Kuala Lumpur, Malaysia<br>mhafizh.work@gmail.com</p>
-  <h3>Experience</h3>
-  <strong>Junior Software Engineer · Cloudbreakr</strong>
-  <small>January 2024 – Present</small>
-  <p>Built a pipeline for creator summaries and semantic search using Python, OpenAI embeddings and MongoDB Vector Search. Developed campaign reporting, data collection plugins and role-based permissions.</p>
-  <strong>Software Engineering Intern · Cloudbreakr</strong>
-  <small>September 2023 – January 2024</small>
-  <p>Debugged React and API issues, optimized SQL reports and explored keyword recommendations with Word2Vec.</p>
-  <h3>Education</h3>
-  <strong>Bachelor of Software Engineering with Honours</strong>
-  <p>Multimedia System Development<br>National University of Malaysia (UKM) · 2020 – 2024</p>
-  <button class="btn primary" id="print">Print / Save PDF <i data-lucide="printer"></i></button>
-
-</dialog>
 </body>
 </html>

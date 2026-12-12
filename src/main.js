@@ -1,11 +1,11 @@
 ﻿import '@fontsource-variable/dm-sans/index.css'
-import {createIcons, FileText, MapPin, Moon, Sun, Printer, X} from 'lucide'
+import {createIcons, MapPin, Moon, Sun, BookMarked, ChevronRight} from 'lucide'
 import {initMusic} from './music'
 import {initPreviews,initWordmark} from './header'
 import {paint} from './landscape'
 import {paintFrames} from './theme'
 
-createIcons({icons:{FileText, MapPin, Moon, Sun, Printer, X}})
+createIcons({icons:{MapPin, Moon, Sun, BookMarked, ChevronRight}})
 initMusic(document.querySelector('#music'))
 const canvas = document.querySelector('body > canvas')
 const theme = document.querySelector('#theme')
@@ -45,15 +45,3 @@ theme.onclick=()=>{
   }).catch(()=>{}) // A second click can supersede a running transition.
 }
 import('./buttons').then(({initButtons})=>initButtons(reduced))
-const resume=document.querySelector('#resume')
-document.querySelector('#view').onclick=()=>resume.showModal()
-document.querySelector('#close').onclick=()=>resume.close()
-document.querySelector('#print').onclick=()=>window.print()
-resume.onclick=e=>{
-  if(e.target!==resume)return
-  const rect=resume.getBoundingClientRect()
-  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom) resume.close()
-}
-
-
-
