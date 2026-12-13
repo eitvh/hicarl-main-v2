@@ -34,10 +34,19 @@ function render({level,description,account,mailto}){
   .accent,.card h1 em{color:#b75300!important}
   .subtle,.card p,.account-label,.access-copy{color:#65574d!important}
   .pass{background:#fffaf3!important;border-color:#e6d1b7!important}
-  .access{background:#faead3!important;background-image:linear-gradient(115deg,#fff1dc,#f9e6ce)!important}
+  .access{background-color:#faead3!important}
   .access-title{color:#703704!important}
   .account{border-color:#d5b999!important}
   .key-art img{filter:brightness(.66) sepia(1) saturate(3)}
+}
+
+/* Mobile Gmail can invert text and solid colors while leaving gradients unchanged. */
+@media only screen and (min-width:601px){
+  .access{background-image:linear-gradient(115deg,#393027,#2d2927 75%,#403327)}
+  .join{background-image:linear-gradient(110deg,#ffca47,#ff9425)}
+}
+@media only screen and (min-width:601px) and (prefers-color-scheme:light){
+  .access{background-image:linear-gradient(115deg,#fff1dc,#f9e6ce)}
 }
 
 @media only screen and (max-width:480px){
@@ -66,7 +75,7 @@ ${account?`<div class="subtle" style="margin:0 0 16px;font:12px/1.5 Arial,sans-s
 <h1 style="margin:0;color:#f6f5f7;font:bold 36px/1.15 Arial,sans-serif;letter-spacing:-1.6px">You’re <em style="color:#ffbb33;font-family:Georgia,serif">invited.</em></h1>
 <p style="font:16px/1.5 Arial,sans-serif;color:#c7c4c9;margin:9px 0 22px;text-wrap:balance">${account?'Sign in with the account below to join your team.':'Sign in with Google to join your team.'}</p>
 <table class="pass" role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#252528" style="border:1px solid #454143;border-radius:19px">
-<tr><td class="pass-row access" style="padding:15px 20px;background-color:#342e28;background-image:linear-gradient(115deg,#393027,#2d2927 75%,#403327);border-radius:18px 18px 0 0">
+<tr><td class="pass-row access" bgcolor="#342e28" style="padding:15px 20px;background-color:#342e28;border-radius:18px 18px 0 0">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
 <tr><td class="access-copy" style="font:14px/1.45 Arial,sans-serif;color:#ded7d0;padding-right:8px">
 <div class="access-title" style="font:bold 19px/1.3 Arial,sans-serif;letter-spacing:-.5px;color:#ffca65;margin-bottom:4px">${level} access</div>
@@ -81,7 +90,7 @@ ${account?`Invited Google account<br><a class="account-name" href="mailto:${mail
 </td></tr></table></td></tr>
 </table>
 <div align="center" style="margin-top:20px">
-<a href="${url}" style="display:block;padding:15px 16px;background-color:#ffb52b;background-image:linear-gradient(110deg,#ffca47,#ff9425);border:1px solid #ffb437;border-radius:14px;color:#25190c;text-align:center;text-decoration:none;font:bold 16px/20px Arial,sans-serif">Join workspace</a>
+<a class="join" href="${url}" style="display:block;padding:15px 16px;background-color:#ffb52b;border:1px solid #ffb437;border-radius:14px;color:#25190c;text-align:center;text-decoration:none;font:bold 16px/20px Arial,sans-serif">Join workspace</a>
 </div>
 </td></tr></table>
 <p class="subtle" style="font:12px/1.5 Arial,sans-serif;color:#b2afb6;margin:18px 0 0">${account?'If you weren’t expecting this invitation, you can ignore it.':'Need access? Contact your workspace admin.'}</p>
