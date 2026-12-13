@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ubuntu": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "lucide": "^1.91.0",
     "three": "^0.182.0"
