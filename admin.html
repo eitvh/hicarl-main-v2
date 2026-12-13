@@ -49,7 +49,10 @@
             <span class="workspace-brand"><span class="hicarl-name"><img src="/logo.svg" alt="">hicarl<b>.</b></span></span><i data-lucide="chevron-down"></i>
           </button>
           <div class="submenu" id="hicarl-menu" inert>
-            <div><a href="#hicarl/access" data-panel="accounts"><i data-lucide="key-round"></i>Account access</a></div>
+            <div>
+              <a href="#hicarl/access" data-panel="accounts"><i data-lucide="key-round"></i>Account access</a>
+              <a href="#hicarl/analytics" data-panel="hicarl-analytics"><i data-lucide="chart-column"></i>Analytics</a>
+            </div>
           </div>
         </div>
         <div class="workspace-group">
@@ -57,15 +60,28 @@
             <span class="workspace-brand"><span class="hicarl-name paired"><img src="/hicarl-cloudbreakr.svg" alt="">hicarl<b>.</b></span><span class="cross">×</span><span class="cloud-name"><img src="/cloudbreakr-symbol.png" alt="">cloudbreakr</span></span><i data-lucide="chevron-down"></i>
           </button>
           <div class="submenu" id="cloudbreakr-menu" inert>
-            <div><a href="#cloudbreakr/access" data-panel="access"><i data-lucide="users"></i>Members &amp; access</a></div>
+            <div>
+              <a href="#cloudbreakr/access" data-panel="access"><i data-lucide="users"></i>Members &amp; access</a>
+              <a href="#cloudbreakr/analytics" data-panel="cloudbreakr-analytics"><i data-lucide="chart-column"></i>Analytics</a>
+            </div>
           </div>
         </div>
       </nav>
       <div class="settings-body">
-        <div id="welcome" hidden>
+        <div id="welcome" class="settings-placeholder" hidden>
           <div class="settings-art" aria-hidden="true"><i data-lucide="sliders-horizontal"></i></div>
           <h2>Select a setting</h2>
-          <p>Expand a workspace to manage account access or member invitations.</p>
+          <p>Expand a workspace and choose a setting.</p>
+        </div>
+        <div id="hicarl-analytics" class="settings-placeholder" hidden>
+          <div class="settings-art" aria-hidden="true"><i data-lucide="chart-column"></i></div>
+          <h2>Analytics</h2>
+          <p>Coming soon to hicarl.dev</p>
+        </div>
+        <div id="cloudbreakr-analytics" class="settings-placeholder" hidden>
+          <div class="settings-art" aria-hidden="true"><i data-lucide="chart-column"></i></div>
+          <h2>Analytics</h2>
+          <p>Coming soon to cloudbreakr.hicarl.dev</p>
         </div>
         <div id="access" hidden>
           <div class="workspace-title">
@@ -92,7 +108,7 @@
               <label class="invite-email">Google account
                 <span><i data-lucide="at-sign"></i><input name="email" required type="email" maxlength="254" placeholder="name@example.com" autocomplete="off"></span>
               </label>
-              <button class="primary depth-link"><i data-lucide="user-plus"></i>Add invitation</button>
+              <button class="primary depth-link"><i data-lucide="mail-plus"></i>Send invitation</button>
             </form>
           </div>
           <div class="directory">

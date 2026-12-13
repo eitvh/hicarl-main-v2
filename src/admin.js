@@ -1,12 +1,12 @@
 import './legal'
 import {initPreviews} from './header'
-import {createIcons,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck} from 'lucide'
+import {createIcons,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck} from 'lucide'
 import {enhanceSelect,refreshing} from './admin-controls'
 import {workspaceClient,hasWorkspaceAccess} from './auth'
 import {reduced} from './scene'
 import {initBackups} from './backups'
 
-createIcons({icons:{RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck}})
+createIcons({icons:{ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck}})
 const $=id=>document.getElementById(id)
 const gate=$('gate'),manager=$('manager'),form=$('invite'),notice=$('notice')
 const search=$('search'),filter=$('status-filter'),confirm=$('confirm')
@@ -64,7 +64,7 @@ function memberAction(row,action,label){
   button.setAttribute('aria-label',label+' '+row.email)
   button.onclick=()=>{
     selected={action,email:row.email,from:row.status}
-    if(action==='restore')return request(selected)
+    if(action==='restore'||action==='resend')return request(selected)
     confirm.returnValue='cancel'
     $('question').textContent=action==='pause'?'Pause access?':'Revoke access?'
     confirm.querySelector('p').textContent=row.email+(action==='pause'
@@ -101,6 +101,7 @@ function render(){
     badge.textContent=row.status
     const actions=document.createElement('div')
     actions.className='member-actions'
+    if(row.status==='invited')actions.append(memberAction(row,'resend','Resend'))
     if(row.status==='active')actions.append(memberAction(row,'pause','Pause'))
     if(row.status==='inactive')actions.append(memberAction(row,'restore','Resume'))
     if(row.status==='revoked')actions.append(memberAction(row,'restore','Reinvite'))
@@ -131,6 +132,29 @@ function membersQuery(change){
   return members.update({status}).eq('email',email).eq('status',change.from).select(fields)
 }
 
+async function sendInvitation(email,token){
+  notice.textContent='Sending invitation…'
+  try{
+    const result=await fetch('/api/invite',{
+      method:'POST',signal:AbortSignal.timeout(16000),
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({email})
+    })
+    if(result.ok&&(await result.json()).queued){
+      notice.textContent='Invitation email queued for '+email+'.'
+      return true
+    }
+    if(result.status===503){
+      notice.textContent='Invitation saved. Configure email delivery, then choose Resend.'
+      return false
+    }
+  }catch{
+    // Membership was saved even if the provider response was lost.
+  }
+  notice.textContent='Email unconfirmed. Refresh the list, then choose Resend or share cloudbreakr.hicarl.dev.'
+  return false
+}
+
 async function request(change){
   if(busy||!verified)return
   busy=true
@@ -144,6 +168,10 @@ async function request(change){
   try{
     const {data:{session}}=await client.auth.getSession()
     if(!session)return lock()
+    if(change?.action==='resend'){
+      success=await sendInvitation(change.email,session.access_token)
+      return
+    }
     const {data,error,status}=await membersQuery(change)
     if(!verified)return
     if(change?.action==='pause'&&['23514','42501'].includes(error?.code)){
@@ -173,12 +201,14 @@ async function request(change){
       if(change.action==='invite')form.reset()
     }
     if(change)notice.textContent={
-      invite:'Invitation saved. Share the workspace link with the member.',
+      invite:'Invitation saved.',
       revoke:'Access revoked.',pause:'Access paused. This account is now inactive.',
       restore:'Access restored. The account will become active at the next sign-in.'
     }[change.action]
     render()
-    success=true
+    if(change?.action==='invite'||(change?.action==='restore'&&change.from==='revoked')){
+      success=await sendInvitation(change.email,session.access_token)
+    }else success=true
   }catch{
     notice.textContent='Could not confirm the member list. Refresh to try again.'
   }finally{
