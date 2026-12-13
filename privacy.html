@@ -47,15 +47,15 @@
         <a href="#requests"><span>04</span>Data requests</a>
       </nav>
       <article>
-        <p class="intro">Hicarl Workspace is a personal site run by Hafiz Haiqal. You can browse the public pages and follow project links without signing in. Google sign-in is reserved for the workspace owner.</p>
+        <p class="intro">Hicarl Workspace is a personal site run by Hafiz Haiqal. You can browse the public pages and follow project links without signing in. The owner can sign in with a primary Google account or approved backup accounts.</p>
         <section id="google">
           <h2><i data-lucide="user-round"></i>Google account information</h2>
-          <p>When you choose Continue with Google, Google shares your account identifier, email address and basic profile information with Supabase, the authentication service. Supabase checks the account against the approved owner and manages the sign-in session.</p>
+          <p>When you choose Continue with Google, Google shares your account identifier, email address and basic profile information with Supabase, the authentication service. Supabase checks whether the account is approved for this workspace and manages the sign-in session.</p>
           <p>The workspace uses the owner’s name, profile photo and sign-in time to display the account panel. Loading the photo makes a request to Google. The site does not request access to Gmail messages, contacts or Drive files.</p>
         </section>
         <section id="storage">
           <h2><i data-lucide="database"></i>Storage and retention</h2>
-          <p>Supabase stores the owner’s account record until it is deleted. The browser stores session credentials in tab storage. Signing out clears the local session. Closing the tab normally clears its storage as well. Neither action deletes the account record.</p>
+          <p>Supabase stores approved backup email addresses and account records. Removing a backup address revokes its workspace access. The account record remains until it is deleted. The browser stores session credentials in tab storage. Signing out clears the local session. Closing the tab normally clears its storage as well. Neither action deletes the account record.</p>
           <p>Your theme and tilt preferences stay in local storage until you change them or clear site data. Pointer movement and device orientation are processed on your device to animate the landscape.</p>
         </section>
         <section id="providers">

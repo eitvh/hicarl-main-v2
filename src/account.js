@@ -1,5 +1,5 @@
 import {paint} from './landscape'
-import {workspaceClient} from './auth'
+import {workspaceClient,hasWorkspaceAccess} from './auth'
 
 export async function initAccount(){
   const dialog=document.querySelector('#account')
@@ -12,13 +12,14 @@ export async function initAccount(){
   const accountName=info.querySelector('#account-name')
   const confirmation=document.querySelector('#confirm-signout')
   const logoutError=info.querySelector('#logout-error')
-  let auth,owner=false,revision=0
+  let auth,client,owner=false,revision=0
 
   function update(claims,user){
     owner=Boolean(claims)
     const profile=claims?.user_metadata
     const name=owner?String(profile?.full_name||profile?.name||'Owner').trim():''
-    const label=owner?'Hafiz Haiqal':'Sign in'
+    const label=owner?(claims.workspace_backup?name.split(' ')[0]:'Hafiz Haiqal'):'Sign in'
+    info.querySelector('.account-user small').textContent=claims?.workspace_backup?'Backup account':'Workspace owner'
     accountName.textContent=name
     trigger.querySelector('.account-label').textContent=label
     trigger.setAttribute('aria-label',label)
@@ -123,7 +124,9 @@ export async function initAccount(){
       if(request!==revision)return
       if(invalid||!data)throw invalid
       const claims=data.claims
-      if(claims.workspace_owner!==true||claims.app_metadata?.provider!=='google'){
+      const allowed=await hasWorkspaceAccess(client,claims)
+      if(request!==revision)return
+      if(!allowed){
         update()
         error.textContent='Workspace access was not granted. Check the owner and Supabase hooks.'
         await auth.signOut({scope:'local'})
@@ -141,7 +144,8 @@ export async function initAccount(){
   }
 
   try{
-    auth=(await workspaceClient()).auth
+    client=await workspaceClient()
+    auth=client.auth
     if(denied)error.textContent=rejected
     else if(code){
       const result=await auth.exchangeCodeForSession(code)

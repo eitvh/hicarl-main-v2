@@ -36,7 +36,7 @@
 export function initPreviews(){
   const card=document.querySelector('#preview')
   const action=card.querySelector('a')
-  const links=document.querySelectorAll('.depth-link')
+  const links=document.querySelectorAll('a.depth-link,a[data-preview]')
   let current,timer
   function position(){
     if(!current)return
@@ -69,11 +69,11 @@ export function initPreviews(){
     close()
     current=link
     const name=link.textContent.trim()
-    const site=name.toLowerCase()
+    const site=link.dataset.preview||name.toLowerCase()
     action.href=link.href
     for(const preview of card.querySelectorAll('[data-site]'))preview.hidden=preview.dataset.site!==site
-    card.querySelector('.handle-text').textContent=site==='portfolio'?'Hafiz Haiqal':'@'+link.pathname.split('/').filter(Boolean).pop()
-    card.querySelector('.preview-details strong').textContent='View '+name
+    card.querySelector('.handle-text').textContent=link.dataset.preview?link.hostname:site==='portfolio'?'Hafiz Haiqal':'@'+link.pathname.split('/').filter(Boolean).pop()
+    card.querySelector('.preview-details strong').textContent=link.dataset.preview?'Open workspace':'View '+name
     link.setAttribute('aria-expanded','true')
     card.hidden=false
     card.inert=false
@@ -115,6 +115,7 @@ export function initPreviews(){
     if(card.contains(document.activeElement))current?.focus({preventScroll:true})
     close()
   })
+  window.addEventListener('hashchange',close)
   window.addEventListener('scroll',close,{passive:true})
   window.addEventListener('resize',position)
 }

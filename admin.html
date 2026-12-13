@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8f0">
-  <title>Cloudbreakr Admin | Hicarl Workspace</title>
+  <title>Workspace admin | HiCarl</title>
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="/logo.svg">
   <script>
@@ -34,43 +34,126 @@
           <path d="M68 12Q74 11 77 17Q80 10 86 10"/>
         </svg>
       </div>
-      <div class="legal-kicker"><i data-lucide="shield-check"></i> Hicarl Workspace</div>
+      <div class="legal-kicker"><i data-lucide="shield-check"></i> hicarl. Workspace</div>
       <h1>Workspace <em>admin</em></h1>
-      <div class="byline">Cloudbreakr access and private files</div>
     </div>
-    <div id="gate" role="status">Checking your owner session…</div>
+    <div id="gate" class="checking" role="status">
+      <div class="session-scene" aria-hidden="true"><canvas id="session-loader"></canvas></div>
+      <span class="session-copy">Checking your workspace session<span>…</span></span>
+    </div>
     <div id="manager" hidden>
-      <div class="workspace-title">
-        <img src="/cloudbreakr-symbol.png" width="44" height="44" alt="">
-        <div><h2>Cloudbreakr</h2><small>cloudbreakr.hicarl.dev</small></div>
-        <button id="refresh" aria-label="Refresh member list"><i data-lucide="refresh-cw"></i></button>
+      <nav class="settings-nav" aria-label="Admin settings">
+        <h2>Workspace settings</h2>
+        <div class="workspace-group">
+          <button type="button" aria-expanded="false" aria-controls="hicarl-menu">
+            <span class="workspace-brand"><span class="hicarl-name"><img src="/logo.svg" alt="">hicarl<b>.</b></span></span><i data-lucide="chevron-down"></i>
+          </button>
+          <div class="submenu" id="hicarl-menu" inert>
+            <div><a href="#hicarl/access" data-panel="accounts"><i data-lucide="key-round"></i>Account access</a></div>
+          </div>
+        </div>
+        <div class="workspace-group">
+          <button type="button" aria-expanded="false" aria-controls="cloudbreakr-menu">
+            <span class="workspace-brand"><span class="hicarl-name paired"><img src="/hicarl-cloudbreakr.svg" alt="">hicarl<b>.</b></span><span class="cross">×</span><span class="cloud-name"><img src="/cloudbreakr-symbol.png" alt="">cloudbreakr</span></span><i data-lucide="chevron-down"></i>
+          </button>
+          <div class="submenu" id="cloudbreakr-menu" inert>
+            <div><a href="#cloudbreakr/access" data-panel="access"><i data-lucide="users"></i>Members &amp; access</a></div>
+          </div>
+        </div>
+      </nav>
+      <div class="settings-body">
+        <div id="welcome" hidden>
+          <div class="settings-art" aria-hidden="true"><i data-lucide="sliders-horizontal"></i></div>
+          <h2>Select a setting</h2>
+          <p>Expand a workspace to manage account access or member invitations.</p>
+        </div>
+        <div id="access" hidden>
+          <div class="workspace-title">
+            <h2 class="workspace-brand"><span class="hicarl-name paired"><img src="/hicarl-cloudbreakr.svg" alt="">hicarl<b>.</b></span><span class="cross">×</span><span class="cloud-name"><img src="/cloudbreakr-symbol.png" alt="">cloudbreakr</span></h2>
+            <a data-preview="cloudbreakr" href="https://cloudbreakr.hicarl.dev/" target="_blank" rel="noopener noreferrer">cloudbreakr.hicarl.dev</a>
+          </div>
+          <div class="panel invitation">
+            <div class="invite-intro">
+              <span class="invite-icon"><i data-lucide="mail-plus"></i></span>
+              <div><h3>Invite a member</h3>
+                <small>Use any Google account, including a personal Gmail address.</small>
+              </div>
+            </div>
+            <form id="invite">
+              <fieldset>
+                <legend>Access level</legend>
+                <label><input type="radio" name="role" value="member" checked>
+                  <i data-lucide="user-round"></i><span>Member<small>View the dashboard</small></span>
+                </label>
+                <label><input type="radio" name="role" value="admin">
+                  <i data-lucide="shield-check"></i><span>Admin<small>Run manual jobs</small></span>
+                </label>
+              </fieldset>
+              <label class="invite-email">Google account
+                <span><i data-lucide="at-sign"></i><input name="email" required type="email" maxlength="254" placeholder="name@example.com" autocomplete="off"></span>
+              </label>
+              <button class="primary depth-link"><i data-lucide="user-plus"></i>Add invitation</button>
+            </form>
+          </div>
+          <div class="directory">
+            <div class="toolbar">
+              <h3 id="members-title">Members <span id="count"></span></h3>
+              <button class="refresh" id="refresh" aria-label="Refresh member list" title="Refresh member list"><i data-lucide="refresh-cw"></i><i data-lucide="check"></i></button>
+              <label class="search-box"><i data-lucide="search"></i><input type="search" id="search" placeholder="Search by email" aria-label="Search by email"></label>
+              <select id="status-filter" aria-label="Filter members by status">
+                <option value="">All statuses</option><option value="active">Active</option>
+                <option value="invited">Invited</option><option value="inactive">Inactive</option>
+                <option value="revoked">Revoked</option>
+              </select>
+            </div>
+            <div id="members" role="region" aria-labelledby="members-title" aria-live="polite" tabindex="0"></div>
+            <div id="notice" role="status"></div>
+          </div>
+        </div>
+        <div id="accounts" hidden>
+          <div class="workspace-title">
+            <h2 class="workspace-brand"><span class="hicarl-name"><img src="/logo.svg" alt="">hicarl<b>.</b></span></h2>
+            <a data-preview="hicarl" href="https://hicarl.dev/" target="_blank" rel="noopener noreferrer">hicarl.dev</a>
+          </div>
+          <div class="panel">
+            <h3>Account access</h3>
+            <small id="backup-help">A backup Google account can sign in to this workspace and manage Cloudbreakr invitations. Only the primary account can change backup access.</small>
+            <form id="backup-form" hidden>
+              <label>Backup Google email<input type="email" required maxlength="254" name="email" placeholder="name@example.com" autocomplete="off" aria-describedby="backup-help"></label>
+              <button class="primary depth-link"><i data-lucide="user-plus"></i>Add backup</button>
+            </form>
+            <div id="backup-status" role="status"></div>
+          </div>
+          <div class="toolbar">
+            <h3>Google accounts</h3>
+            <button class="refresh" id="reload-accounts" aria-label="Refresh Google accounts" title="Refresh Google accounts"><i data-lucide="refresh-cw"></i><i data-lucide="check"></i></button>
+          </div>
+          <div id="account-list"></div>
+        </div>
       </div>
-      <form id="invite">
-        <label>Google account<input name="email" required type="email" maxlength="254" placeholder="name@example.com" autocomplete="off"></label>
-        <label>Role<select name="role"><option value="member">Member</option><option value="admin">Admin</option></select></label>
-        <button class="primary"><i data-lucide="user-plus"></i>Add invitation</button>
-      </form>
-      <small>Invitations are for Cloudbreakr only. Share the workspace link yourself after adding an email.</small>
-      <div id="notice" role="status"></div>
-      <div class="toolbar">
-        <h2>Members <span id="count"></span></h2>
-        <input type="search" id="search" placeholder="Search by email" aria-label="Search by email">
-      </div>
-      <div id="members"></div>
-      <details class="storage">
-        <summary>Private storage</summary>
-        <small>Each app has its own private bucket. Only your Hicarl owner account can access these folders.</small>
-        <dl id="folders"></dl>
-        <button id="provision" type="button" class="primary">Set up folders</button>
-        <div id="storage-status" role="status"></div>
-      </details>
     </div>
   </main>
+  <dialog id="backup-confirm" aria-labelledby="backup-question">
+    <form method="dialog">
+      <h2 id="backup-question"></h2>
+      <p></p>
+      <div><button autofocus value="cancel">Cancel</button><button class="primary" value="confirm"></button></div>
+    </form>
+  </dialog>
+  <aside id="preview" hidden aria-label="Website preview">
+    <a target="_blank" rel="noopener noreferrer">
+      <div class="snapshot">
+        <img data-site="hicarl" src="/hicarl-workspace.jpg" alt="HiCarl homepage" width="1160" height="760">
+        <img data-site="cloudbreakr" src="/cloudbreakr-workspace.jpg" alt="Cloudbreakr sign-in page" width="1160" height="760">
+      </div>
+      <div class="preview-details"><span class="handle-text"></span><strong></strong></div>
+    </a>
+  </aside>
   <dialog id="confirm" aria-labelledby="question">
     <form method="dialog">
       <h2 id="question">Revoke access?</h2>
       <p></p>
-      <div><button autofocus value="cancel">Cancel</button><button class="primary" value="revoke">Revoke</button></div>
+      <div><button autofocus value="cancel">Cancel</button><button class="primary" value="confirm">Revoke</button></div>
     </form>
   </dialog>
   <canvas id="landscape" aria-hidden="true"></canvas>

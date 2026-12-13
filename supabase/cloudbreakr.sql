@@ -29,7 +29,7 @@ create table if not exists cloudbreakr.members (
   email text primary key check (email = lower(trim(email)) and length(email) between 3 and 254
     and email ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'),
   role text not null check (role in ('member','admin')),
-  status text not null default 'invited' check (status in ('invited','active','revoked')),
+  status text not null default 'invited' check (status in ('invited','active','inactive','revoked')),
   created_at timestamptz not null default now()
 );
 alter table cloudbreakr.members
@@ -62,7 +62,7 @@ using (
 with check (
   (select auth.jwt() -> 'workspace_owner') = 'true'::jsonb
   and (select auth.jwt() #>> '{app_metadata,provider}') = 'google'
-  and status in ('invited','revoked')
+  and status in ('invited','inactive','revoked')
 );
 
 -- Keep the existing PostgREST endpoint and enforce the caller's table policies.
