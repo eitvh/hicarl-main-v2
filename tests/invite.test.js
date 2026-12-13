@@ -5,7 +5,7 @@ import handler from '../api/invite.js'
 import {browserInvitation,invitation} from '../emails/cloudbreakr.js'
 
 const email='alex+team@example.com'
-const member={email,status:'invited',role:'admin'}
+const member={email,status:'invited',access_duration:'week',invite_expires_at:'2099-01-01T00:00:00Z',role:'admin'}
 const req={method:'POST',headers:{authorization:'Bearer test'},body:{email,role:'member'}}
 test('branded invitations use labeled links and keep personal details out of the browser page',()=>{
   const page=browserInvitation()
@@ -57,10 +57,12 @@ test('uses caller permissions, the stored role and only the invited address',asy
   const message=JSON.parse(calls[1].body)
   assert.deepEqual(message.to,[email])
   assert.match(message.html,/Admin access/)
+  assert.match(message.html,/1 week from sign-in/)
+  assert.match(message.text,/2099.*MYT/)
   assert.match(message.text,/https:\/\/cloudbreakr\.hicarl\.dev\//)
 })
 
-for(const status of ['revoked','inactive','active','inaccessible']){
+for(const status of ['revoked','inactive','active','expired','inaccessible']){
   test('does not email '+status+' members',async t=>{
     const {calls,res}=await run(t,req,status==='inaccessible'?[]:[{...member,status}])
     assert.equal(res.code,403)
@@ -104,4 +106,18 @@ test('missing sender reports only the variable name and never contacts Resend',a
   assert.equal(res.code,503)
   assert.deepEqual(res.body,{missing:['INVITE_FROM']})
   assert.equal(calls.length,0)
+})
+
+test('rejects an overdue invitation even before a scheduled status update',async t=>{
+  const {calls,res}=await run(t,req,[{...member,invite_expires_at:'2000-01-01T00:00:00Z'}])
+  assert.equal(res.code,403)
+  assert.equal(calls.length,1)
+})
+
+test('custom invitations show both inclusive dates in Malaysia time',()=>{
+  const msg=invitation(email,'member','custom','2030-01-01T00:00:00Z','2030-01-03T16:00:00Z','2030-01-09T16:00:00Z')
+  for(const body of [msg.html,msg.text]){
+    assert.match(body,/4 Jan 2030 through 9 Jan 2030/)
+    assert.doesNotMatch(body,/no scheduled end/)
+  }
 })

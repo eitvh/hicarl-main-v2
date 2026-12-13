@@ -3,10 +3,18 @@ const subject='You’re invited to hicarl. × cloudbreakr workspace'
 const site='https://www.hicarl.dev'
 
 
-export function invitation(email,role){
+export function invitation(email,role,duration='forever',deadline,start,end){
+  const period=new Map([['week','1 week'],['month','1 month'],['quarter','3 months'],['year','1 year']]).get(duration)
+    || (/^[1-9][0-9]{0,3}$/.test(duration)?duration+(duration==='1'?' day':' days'):null)
+  const date=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'Asia/Kuala_Lumpur'})
+  const term=duration==='custom'
+    ?'Access runs from '+date.format(new Date(start))+' through '+date.format(new Date(Date.parse(end)-1))+' (Malaysia time).'
+    :period?'Access lasts '+period+' from sign-in.':'Access has no scheduled end date.'
+  const expiry=deadline?' by '+new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'}).format(new Date(deadline))+' MYT':' within 7 days'
   const account=email.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
   const level=role==='admin'?'Admin':'Member'
-  const description=role==='admin'?'View the dashboard and run manual jobs.':'View the team dashboard.'
+  const permissions=role==='admin'?'View the dashboard and run manual jobs.':'View the team dashboard.'
+  const description=permissions+' '+term+' Sign in with Google'+expiry+' to accept.'
   const text=`${subject}\n\n${level} access · ${description}\n\nSign in with your Google account (${email}) to join the workspace.\n${url}\n\nIf you weren’t expecting this invitation, you can ignore it.`
   const html=render({level,description,account,mailto:encodeURIComponent(email).replace('%40','@')})
   return {subject,html,text}
@@ -14,7 +22,7 @@ export function invitation(email,role){
 
 // The public fallback never receives a member address, role or session token.
 export function browserInvitation(){
-  return render({level:'Workspace',description:'Use the Google account that received the invitation.'})
+  return render({level:'Workspace',description:'Sign in within 7 days with the invited Google account. Ask your administrator to resend expired invitations.'})
 }
 
 function render({level,description,account,mailto}){

@@ -1,11 +1,81 @@
-import {createElement,ChevronDown,Check,ListFilter} from 'lucide'
+import {createElement,ChevronDown,Check,ListFilter,CalendarDays,Infinity as InfinityIcon,CalendarRange} from 'lucide'
+
+function positionMenu(menu,button,compact=false){
+  const rect=button.getBoundingClientRect()
+  menu.hidden=false
+  menu.style.maxHeight=''
+  menu.style.width=Math.min(innerWidth-16,compact?210:Math.max(174,rect.width))+'px'
+  const left=compact?rect.right-menu.offsetWidth:rect.left
+  menu.style.left=Math.max(8,Math.min(left,innerWidth-menu.offsetWidth-8))+'px'
+  const below=innerHeight-rect.bottom
+  const above=below<menu.scrollHeight+18&&rect.top>below
+  menu.style.maxHeight=Math.max(50,(above?rect.top:below)-16)+'px'
+  menu.style.top=(above?rect.top-menu.offsetHeight-6:rect.bottom+6)+'px'
+  menu.classList.toggle('above',above)
+}
+
+// One menu outside the scrolling table so the last row can open upwards.
+export function actionMenu(){
+  const menu=document.createElement('div')
+  menu.id='member-menu'
+  menu.className='choice-menu'
+  menu.role='menu'
+  menu.hidden=true
+  document.body.append(menu)
+  let anchor
+  function close(restore=false){
+    if(!anchor)return
+    const previous=anchor
+    anchor=null
+    menu.hidden=true
+    previous.setAttribute('aria-expanded','false')
+    if(restore)previous.focus({preventScroll:true})
+  }
+  function toggle(button,items,last=false){
+    if(anchor===button)return close(true)
+    close()
+    anchor=button
+    button.setAttribute('aria-expanded','true')
+    menu.setAttribute('aria-label',button.getAttribute('aria-label'))
+    menu.replaceChildren(...items)
+    positionMenu(menu,button,true)
+    items[last?items.length-1:0].focus({preventScroll:true})
+  }
+  menu.onkeydown=event=>{
+    const items=Array.from(menu.children)
+    const index=items.indexOf(document.activeElement)
+    if(event.key==='Tab')return close(true)
+    if(event.key==='Escape'){event.preventDefault();return close(true)}
+    const target={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:items.length-1}[event.key]
+    if(target===undefined)return
+    event.preventDefault()
+    items[(target+items.length)%items.length].focus()
+  }
+  document.addEventListener('pointerdown',event=>{
+    if(anchor&&!anchor.contains(event.target)&&!menu.contains(event.target))close()
+  })
+  document.addEventListener('focusin',event=>{
+    if(anchor&&event.target!==anchor&&!menu.contains(event.target))close()
+  })
+  document.addEventListener('scroll',event=>{
+    if(!anchor||menu.contains(event.target))return
+    const rect=anchor.getBoundingClientRect()
+    const table=anchor.closest('.table-scroll').getBoundingClientRect()
+    if(rect.bottom<=Math.max(table.top,0)||rect.top>=Math.min(table.bottom,innerHeight))return close()
+    positionMenu(menu,anchor,true)
+  },true)
+  for(const event of ['resize','hashchange'])window.addEventListener(event,()=>close())
+  return {toggle,close}
+}
 
 // Keep the form's native value, reset behavior and disabled state.
-export function enhanceSelect(select){
+export function enhanceSelect(select,{calendar=false}={}){
+  const dialog=select.closest("dialog")
   const button=document.createElement('button')
   const menu=document.createElement('div')
   const label=select.getAttribute('aria-label')
   const icon=value=>{
+    if(calendar)return createElement(value==='forever'?InfinityIcon:value==='custom'?CalendarRange:CalendarDays)
     if(!value)return createElement(ListFilter)
     const dot=document.createElement('span')
     dot.className='status-dot '+value
@@ -18,6 +88,11 @@ export function enhanceSelect(select){
   menu.hidden=true
   button.type='button'
   button.role='combobox'
+  if(select.labels?.length){
+    button.id=select.id+'-trigger'
+    select.labels[0].htmlFor=button.id
+  }
+  if(select.hasAttribute('aria-describedby'))button.setAttribute('aria-describedby',select.getAttribute('aria-describedby'))
   button.className='choice'
   button.setAttribute('aria-controls',menu.id)
   button.setAttribute('aria-expanded','false')
@@ -47,15 +122,7 @@ export function enhanceSelect(select){
   }
   function open(){
     button.focus({preventScroll:true})
-    const rect=button.getBoundingClientRect()
-    menu.hidden=false
-    menu.style.width=Math.min(innerWidth-16,Math.max(174,rect.width))+'px'
-    menu.style.left=Math.max(8,Math.min(rect.left,innerWidth-menu.offsetWidth-8))+'px'
-    const below=innerHeight-rect.bottom
-    const above=below<menu.scrollHeight+18&&rect.top>below
-    menu.style.maxHeight=Math.max(50,(above?rect.top:below)-16)+'px'
-    menu.style.top=(above?rect.top-menu.offsetHeight-6:rect.bottom+6)+'px'
-    menu.classList.toggle('above',above)
+    positionMenu(menu,button)
     button.setAttribute('aria-expanded','true')
     highlight(select.selectedIndex)
   }
@@ -73,7 +140,12 @@ export function enhanceSelect(select){
   button.onblur=close
   button.onkeydown=event=>{
     const key=event.key
-    if(key==='Tab'||key==='Escape')return close()
+    if(key==='Escape'&&!menu.hidden){
+      event.preventDefault()
+      event.stopPropagation()
+      return close()
+    }
+    if(key==='Tab')return close()
     if(key==='Enter'||key===' '){
       event.preventDefault()
       return menu.hidden?open():choose(cursor)
@@ -97,7 +169,11 @@ export function enhanceSelect(select){
   sync()
   select.hidden=true
   select.after(button)
-  document.body.append(menu)
+  if(dialog){
+    dialog.append(menu)
+    dialog.addEventListener('scroll',close)
+    dialog.addEventListener('close',close)
+  }else document.body.append(menu)
   return sync
 }
 

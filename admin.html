@@ -89,11 +89,11 @@
             <a data-preview="cloudbreakr" href="https://cloudbreakr.hicarl.dev/" target="_blank" rel="noopener noreferrer">cloudbreakr.hicarl.dev</a>
           </div>
           <dialog class="panel invitation" id="invite-dialog" aria-labelledby="invite-title">
-            <button id="close-invite" type="button" aria-label="Close invitation form"><i data-lucide="x"></i></button>
+            <button id="close-invite" type="button" aria-label="Close member form"><i data-lucide="x"></i></button>
             <div class="invite-intro">
               <span class="invite-icon"><i data-lucide="mail-plus"></i></span>
               <div><h3 id="invite-title">Invite a member</h3>
-                <small>Send a Cloudbreakr invitation to a Google account.</small>
+                <small id="invite-subtitle">Invite someone to this workspace using their Google account.</small>
               </div>
             </div>
             <form id="invite">
@@ -109,9 +109,47 @@
                   <i data-lucide="shield-check"></i><span>Admin<small>Run manual jobs</small></span>
                 </label>
               </fieldset>
-              <button class="primary depth-link"><i data-lucide="mail-plus"></i>Send invitation</button>
+              <div id="membership-info" hidden>
+                <span id="member-state"></span><span id="member-deadline"></span>
+              </div>
+              <div class="access-term">
+                <div class="duration-field"><label for="duration">Access duration</label>
+                  <select id="duration" aria-label="Access duration" name="duration" aria-describedby="duration-hint">
+                    <option value="week">1 week</option>
+                    <option value="month">1 month</option>
+                    <option value="quarter">3 months</option>
+                    <option value="year">1 year</option>
+                    <option value="forever" selected>Forever</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+                <div id="range-slot" inert>
+                  <button type="button" id="range-trigger" aria-haspopup="dialog" aria-controls="custom-range">Select dates</button>
+                  <input type="hidden" name="start_on"><input type="hidden" name="end_on">
+                </div>
+                <small id="duration-hint"></small>
+              </div>
+              <button class="primary depth-link" id="invite-submit"><span id="member-submit-label">Send invitation</span></button>
             </form>
             <div id="invite-feedback" role="status"></div>
+          </dialog>
+          <dialog id="custom-range" class="panel invitation" aria-labelledby="range-title">
+            <div class="range-heading"><h3 id="range-title">Access dates</h3><button type="button" id="clear-range">Clear</button></div>
+            <p id="range-summary" aria-live="polite"></p>
+            <div class="range-calendar">
+              <div class="month-nav">
+                <button type="button" aria-label="Previous month" id="prev-month">&#8249;</button>
+                <strong id="range-month" aria-live="polite"></strong>
+                <button type="button" aria-label="Next month" id="next-month">&#8250;</button>
+              </div>
+              <div class="weekdays" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+              <div id="range-days"></div>
+            </div>
+            <small>Includes both dates in Malaysia time.</small>
+            <div class="range-actions">
+              <button type="button" id="cancel-range">Cancel</button>
+              <button type="button" class="primary" id="apply-range">Apply dates</button>
+            </div>
           </dialog>
           <div class="directory panel">
             <div class="directory-heading">
@@ -123,8 +161,8 @@
               <label class="search-box"><i data-lucide="search"></i><input type="search" id="search" placeholder="Search by email" aria-label="Search by email"></label>
               <select id="status-filter" aria-label="Filter members by status">
                 <option value="">All statuses</option><option value="active">Active</option>
-                <option value="invited">Invited</option><option value="inactive">Inactive</option>
-                <option value="revoked">Revoked</option>
+                <option value="invited">Invited</option><option value="scheduled">Scheduled</option><option value="inactive">Inactive</option>
+                <option value="expired">Expired</option><option value="revoked">Revoked</option>
               </select>
             </div>
             <div class="table-scroll" role="region" aria-labelledby="members-title" tabindex="0">
@@ -189,11 +227,21 @@
       <div class="preview-details"><span class="handle-text"></span><strong></strong></div>
     </a>
   </aside>
-  <dialog id="confirm" aria-labelledby="question">
+  <dialog id="confirm" aria-labelledby="question" aria-describedby="confirm-email confirm-copy">
     <form method="dialog">
-      <h2 id="question">Revoke access?</h2>
-      <p></p>
-      <div><button autofocus value="cancel">Cancel</button><button class="primary" value="confirm">Revoke</button></div>
+      <div class="confirm-heading">
+        <span id="confirm-icon" aria-hidden="true"></span>
+        <div><small>Member access</small><h2 id="question"></h2></div>
+      </div>
+      <div class="confirm-person">
+        <i data-lucide="user-round"></i>
+        <div><strong id="confirm-email"></strong><span id="confirm-role"></span></div>
+      </div>
+      <p id="confirm-copy"></p>
+      <div class="confirm-footer">
+        <button autofocus value="cancel">Cancel</button>
+        <button value="confirm">Revoke access</button>
+      </div>
     </form>
   </dialog>
   <canvas id="landscape" aria-hidden="true"></canvas>

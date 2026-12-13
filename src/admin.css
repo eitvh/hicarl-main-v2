@@ -176,7 +176,33 @@
 .invite-intro{display:flex;gap:14px;align-items:center;padding-right:30px}
 #invite-feedback:not(:empty){margin-top:16px;font-size:14px;color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){
-  .invitation[open]{animation:panel-arrive .3s ease-out}
+  /* Keep native dialog focus, Escape and form submission behaviour during exit. */
+  :is(#invite-dialog,#confirm,#custom-range),.choice-menu{
+    --duration:180ms;
+    --rest:translateY(10px) scale(.97);
+    opacity:0;
+    transform:var(--rest);
+    pointer-events:none;
+    transition:opacity var(--duration) ease,transform var(--duration) ease-in;
+    transition:opacity var(--duration) ease,transform var(--duration) cubic-bezier(.2,.76,.24,1),
+      display var(--duration) allow-discrete,overlay var(--duration) allow-discrete
+  }
+  .choice-menu{--rest:scale(.965);--duration:140ms}
+  :is(#invite-dialog,#confirm,#custom-range)[open],.choice-menu:not([hidden]){
+    opacity:1;transform:none;pointer-events:auto
+  }
+  :is(#invite-dialog,#confirm,#custom-range)[open]{--duration:280ms}
+  :is(#invite-dialog,#confirm,#custom-range)::backdrop{
+    opacity:0;
+    transition:opacity 180ms ease,display 180ms allow-discrete,overlay 180ms allow-discrete
+  }
+  :is(#invite-dialog,#confirm,#custom-range)[open]::backdrop{opacity:1}
+  @starting-style{
+    :is(#invite-dialog,#confirm,#custom-range)[open],.choice-menu:not([hidden]){
+      opacity:0;transform:var(--rest)
+    }
+    :is(#invite-dialog,#confirm,#custom-range)[open]::backdrop{opacity:0}
+  }
 }
 .invite-intro small{display:block;margin-top:4px;line-height:1.45}
 .invite-icon{width:48px;height:48px;flex:none;transform:rotate(-6deg)}
@@ -241,28 +267,39 @@
   font-size:12px;line-height:16px;font-weight:700;letter-spacing:.03em;
   background:color-mix(in srgb,var(--paper) 84%,var(--accent))
 }
-.directory th:last-child{text-align:right}
+@container (min-width:561px){
+  .directory :is(th,td):not(:first-child){text-align:center}
+}
 .directory td{padding:7px 14px;border-top:1px solid var(--line)}
 .directory td:not(:first-child){width:1%;white-space:nowrap}
 .directory .member:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .account-email{font-weight:650;color:var(--ink);overflow-wrap:anywhere}
-.member-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.member-actions{display:flex;align-items:center;justify-content:center;gap:6px}
 #manager .settings-body .member-actions button{padding:0 11px;height:34px;font-size:13px}
 .member-actions button:hover,#close-invite:hover{background:var(--glass);border-color:var(--accent)}
+#membership-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-8px;font-size:13px;color:var(--muted)}
+#invite .access-term{display:flex;flex-wrap:wrap;gap:8px 12px}
+.access-term .duration-field{display:grid;gap:7px;flex:1 1 145px;font-size:14px;font-weight:650}
+#duration-hint{flex-basis:100%;line-height:1.45}
+#manager .access-term select{cursor:pointer}
+#manager .settings-body .member-actions .member-trigger{gap:5px;border-radius:12px}
+.expired{--dot:#e58a35}
+@container (max-width:650px){
+  .member-actions{flex-wrap:wrap}
+  #manager .settings-body .member-actions button{padding-inline:8px}
+}
 .directory .empty{text-align:center;padding:30px 12px;text-wrap:balance}
 #notice{overflow-wrap:anywhere}
 @container (max-width:560px){
   .directory th,.directory td{padding:10px 8px}
   .directory thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .directory table,.directory tbody{display:block}
-  .directory .member{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px}
+  .directory .member{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:12px}
   .directory .member+.member{border-top:1px solid var(--line)}
   .directory td,.directory td:not(:first-child){width:auto;border:0;padding:0}
   .directory .empty{display:block;padding:24px 14px}
   .directory .account-email{grid-column:1/-1}
   .directory .member td:nth-child(3){justify-self:end}
-  .directory .member td:last-child{grid-column:1/-1}
-  .directory .member-actions{justify-content:flex-start}
   .toolbar{gap:6px}
 }
 @container (max-width:340px){
@@ -275,12 +312,60 @@
 .invited{--dot:#f1c232}
 .inactive{--dot:#929b9d}
 .revoked{--dot:#ed5555}
-#members .badge{display:inline-flex;gap:7px;align-items:center;color:var(--ink);background:color-mix(in srgb,var(--dot) 15%,transparent)}
-#members .badge::before{content:"";width:8px;height:8px;background:var(--dot);border-radius:50%}
-#confirm{border-radius:24px;padding:26px;width:min(92%,420px);background:var(--paper);color:var(--ink);border:1px solid var(--line)}
-#confirm::backdrop{background:#11251e66;backdrop-filter:blur(5px)}
-#confirm p{overflow-wrap:anywhere;margin-bottom:20px}
-#confirm form>div{justify-content:flex-end}
+:is(#members,#membership-info) .badge{display:inline-flex;gap:7px;align-items:center;color:var(--ink);background:color-mix(in srgb,var(--dot) 15%,transparent)}
+:is(#members,#membership-info) .badge::before{content:"";width:8px;height:8px;background:var(--dot);border-radius:50%}
+#confirm,#member-menu{--danger:#ac3539;--danger-tint:#cf474711}
+.dark :is(#confirm,#member-menu){--danger:#ffaaa7;--danger-tint:#f873731a}
+#confirm{
+  --action-color:var(--accent);
+  --action-tint:color-mix(in srgb,var(--accent) 12%,transparent);
+  width:min(92%,444px);padding:clamp(18px,4vw,26px);border-radius:26px;
+  border:1px solid var(--line);color:var(--ink);box-shadow:0 28px 90px #06141245;
+  background:radial-gradient(ellipse at top left,var(--action-tint),transparent 70%),var(--paper)
+}
+#confirm[data-action=revoke]{--action-color:var(--danger);--action-tint:var(--danger-tint)}
+#confirm::backdrop{background:#08171899;backdrop-filter:blur(7px)}
+#confirm form{display:grid;gap:18px}
+#confirm .confirm-heading,#confirm .confirm-person{gap:12px}
+#confirm-icon{
+  display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:16px;
+  color:var(--action-color);background:var(--action-tint);
+  border:1px solid color-mix(in srgb,var(--action-color) 22%,transparent)
+}
+#confirm small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--action-color)}
+#confirm #question{font-size:clamp(20px,4vw,24px);line-height:1.15;margin:4px 0 0;letter-spacing:-.04em}
+.confirm-person{padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:var(--glass)}
+.confirm-person svg{flex:none;width:20px;color:var(--muted)}
+#confirm-email{display:block;font-size:15px;overflow-wrap:anywhere}
+#confirm-role{display:block;font-size:13px;margin-top:3px;text-transform:capitalize;color:var(--muted)}
+#confirm #confirm-copy{font-size:15px;line-height:1.55;color:var(--muted);margin:0}
+#confirm .confirm-footer{gap:10px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:18px}
+#confirm button{height:42px;padding-inline:16px}
+#confirm [value=confirm]{color:var(--label);background:var(--button)}
+#confirm[data-action=revoke] [value=confirm],#member-menu [data-action=revoke]{
+  background:var(--danger-tint);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 25%,transparent)
+}
+#confirm[data-action=revoke] [value=confirm]:hover,#member-menu [data-action=revoke]:is(:hover,:focus-visible){
+  background:color-mix(in srgb,var(--danger) 20%,transparent)
+}
+#member-menu button{
+  justify-content:flex-start;gap:10px;width:100%;height:40px;padding:0 12px;
+  border:1px solid transparent;border-radius:12px;font-size:14px;font-weight:600;color:var(--ink)
+}
+#member-menu svg{color:var(--accent)}
+#member-menu button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--accent) 14%,transparent);transform:none;outline-offset:-2px;outline-width:2px}
+#member-menu [data-action=revoke]{margin-top:5px}
+#member-menu [data-action=revoke] svg{color:inherit}
+#members .member-trigger svg{width:17px;height:17px}
+#members .member-trigger svg:last-child{width:13px;color:var(--muted);transition:transform .18s}
+#members .member-trigger[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#members .member-trigger[aria-expanded=true]{background:var(--glass);border-color:var(--accent)}
+#duration-options [role=option]{font-size:14px}
+#duration-options [aria-selected=true]{color:var(--accent);font-weight:700}
+@media(max-width:380px){
+  #confirm button{padding-inline:12px;font-size:13px}
+  #confirm-icon{width:38px;height:38px}
+}
 @media(max-width:1000px){
   #manager:not([hidden]){grid-template-columns:230px minmax(0,1fr);gap:20px;width:100%}
   .settings-nav .workspace-brand{font-size:15px;gap:5px}
@@ -427,7 +512,6 @@
   @keyframes session-exit{to{opacity:0;transform:translateY(-12px) scale(.94)}}
   .session-scene:not(.rendered)::before,.refresh[data-state=busy] svg:first-child{animation:turn .85s linear infinite}
   .session-copy span{animation:glimmer 1.2s ease-in-out alternate infinite}
-  .choice-menu:not([hidden]){animation:reveal-options .2s ease-out}
   .refresh svg{transition:transform .42s cubic-bezier(.2,.7,.25,1)}
   .refresh:hover:not([data-state]) svg{transform:rotate(70deg)}
   .refresh[data-state=done] svg{animation:reveal-options .24s ease-out}
@@ -435,3 +519,46 @@
   @keyframes glimmer{from{opacity:.25}}
   @keyframes reveal-options{from{opacity:0;transform:scale(.96) rotateX(-10deg)}}
 }
+
+.scheduled{--dot:#da9a3c}
+#invite .access-term{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);align-items:end;gap:8px 0}
+#invite .access-term:has(#range-slot:not([inert])){grid-template-columns:minmax(0,.4fr) minmax(0,.6fr)}
+#duration-hint{grid-column:1/-1;min-height:2.9em}
+#range-slot{min-width:0;overflow:clip;overflow-clip-margin:3px}
+#range-slot[inert]{opacity:0}
+#manager #invite #range-trigger{background:var(--glass);color:var(--accent);padding:0 5px;height:46px;border-radius:14px;min-width:115px;width:calc(100% - 8px);margin-left:8px;line-height:1.2;font-size:14px}
+#manager #invite #range-trigger:hover{border-color:var(--accent)}
+#custom-range{width:min(340px,92vw);padding:18px;border-radius:22px}
+#custom-range::backdrop{backdrop-filter:blur(4px)}
+#range-summary{margin:4px 0 14px;color:var(--accent);font-size:14px;font-weight:650}
+#custom-range small{display:block;margin:10px 0 16px;font-size:12px}
+.range-actions{display:flex;justify-content:flex-end;gap:8px}
+#manager #custom-range .range-actions button{height:39px;padding:0 14px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+  #invite .access-term{transition:grid-template-columns .25s ease}
+  #range-slot{transition:opacity .18s ease}
+}
+@media(max-width:500px){
+  #manager #invite #duration-trigger{font-size:13px;gap:4px;padding:0 8px}
+  #duration-trigger svg:first-child{display:none}
+  #manager #invite #range-trigger{font-size:12px}
+}
+@media(max-height:800px){
+  #invite{gap:12px;margin-top:14px}
+  #invite-dialog{padding:16px}
+  #invite fieldset label{padding:9px}
+}
+.range-calendar{grid-column:1/-1;border:1px solid var(--line);border-radius:16px;padding:7px;background:var(--glass);font-size:14px}
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#range-days,.weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.weekdays{color:var(--muted);font-weight:650;font-size:12px;margin-bottom:5px}
+#manager #custom-range .range-calendar button{padding:0;height:30px;border:0;border-radius:10px;box-shadow:none;background:transparent;color:var(--ink);font-size:13px;justify-content:center}
+#manager #custom-range .month-nav button{font-size:22px;width:34px}
+#manager #custom-range .range-calendar button:disabled{opacity:.35}
+#manager #custom-range .range-calendar button.between{border-radius:0;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#manager #custom-range .range-calendar button[aria-current]{box-shadow:inset 0 0 0 1px var(--accent)}
+#manager #custom-range .range-calendar button:enabled:hover:not([aria-pressed=true]){background:var(--line)}
+#manager #custom-range .range-calendar button[aria-pressed=true]{background:var(--button);color:var(--label)}
+
+.range-heading{display:flex;justify-content:space-between;align-items:center}
+#manager #clear-range{padding:0 10px;height:30px;font-size:13px;color:var(--accent)}

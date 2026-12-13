@@ -10,7 +10,7 @@ test('Vite routes invitation requests through the server-side membership check',
     calls.push(new URL(url).hostname)
     if(calls.length===1){
       assert.equal(options.headers.authorization,'Bearer simulated')
-      return Response.json([{email,role:'member',status:'invited'}])
+      return Response.json([{email,role:'member',status:'invited',access_duration:'week',invite_expires_at:'2099-01-01T00:00:00Z'}])
     }
     assert.equal(options.headers.Authorization,'Bearer fake-key')
     assert.deepEqual(JSON.parse(options.body).to,[email])

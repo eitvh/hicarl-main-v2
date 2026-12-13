@@ -1,7 +1,8 @@
 import './legal'
+import {accessCalendar} from './access-calendar'
 import {initPreviews} from './header'
-import {createIcons,createElement,Copy,Blocks,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck,X} from 'lucide'
-import {enhanceSelect,refreshing} from './admin-controls'
+import {createIcons,createElement,Ellipsis,UserMinus,UserCheck,ShieldOff,Copy,Blocks,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck,X} from 'lucide'
+import {actionMenu,enhanceSelect,refreshing} from './admin-controls'
 import {workspaceClient,hasWorkspaceAccess} from './auth'
 import {reduced} from './scene'
 
@@ -10,11 +11,65 @@ const $=id=>document.getElementById(id)
 const gate=$('gate'),manager=$('manager'),form=$('invite'),notice=$('notice')
 const search=$('search'),filter=$('status-filter'),confirm=$('confirm')
 const inviteDialog=$('invite-dialog'),feedback=$('invite-feedback')
-$('open-invite').onclick=()=>{
-  form.reset()
-  feedback.textContent=''
-  inviteDialog.showModal()
+let editing=null
+const duration=form.elements.duration,calendar=accessCalendar(form)
+const formatDate=value=>new Intl.DateTimeFormat('en-GB',{
+  dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'
+}).format(new Date(value))+' MYT'
+
+function syncDuration(){
+  const custom=duration.value==='custom'
+  calendar.show(custom)
+  const accepted=['active','scheduled'].includes(editing?.status)
+  $('duration-hint').textContent=custom
+    ?accepted?'Access includes both dates in Malaysia time.':'Accept within 7 days or by the end date, whichever comes first.'
+    :accepted
+      ?'Changing the duration starts a new term today. Changing only the role keeps the current end date.'
+      :'Access starts at the next successful Google sign-in. Each invitation is valid for 7 days.'
 }
+duration.onchange=()=>{
+  syncDuration()
+  if(duration.value==='custom')calendar.open()
+}
+const syncPicker=enhanceSelect(duration,{calendar:true})
+function openMember(row=null){
+  editing=row
+  duration.querySelector('[data-legacy]')?.remove()
+  form.reset()
+  calendar.reset(row)
+  feedback.textContent=''
+  $('invite-title').textContent=row?'Member details':'Invite a member'
+  $('invite-subtitle').textContent=row?'Manage this member’s role and access duration.':'Invite someone to this workspace using their Google account.'
+  $('member-submit-label').textContent=row?'Save changes':'Send invitation'
+  form.elements.email.readOnly=!!row
+  $('membership-info').hidden=!row
+  if(row){
+    form.elements.email.value=row.email
+    form.elements.role.value=row.role
+    // Preserve old relative terms on role-only edits.
+    if(/^[0-9]+$/.test(row.access_duration)){
+      const legacy=new Option('Keep existing term ('+row.access_duration+' days)',row.access_duration)
+      legacy.dataset.legacy=''
+      duration.add(legacy)
+    }
+    duration.value=row.access_duration
+    $('member-state').textContent=row.status
+    $('member-state').className='badge '+row.status
+    const invited=['invited','expired'].includes(row.status)
+    $('member-deadline').textContent=invited
+      ? (row.status==='expired'?'Expired ':'Accept by ')+formatDate(row.invite_expires_at)
+      : row.status==='scheduled'?'Starts '+formatDate(row.access_started_at)
+      : row.status==='active'
+        ? (row.access_duration==='custom'?'Through '+formatDate(Date.parse(row.access_ends_at)-1)
+          :row.access_ends_at?'Ends '+formatDate(row.access_ends_at):'No end date')
+        : row.status==='inactive'?'Resume to start a new term.':'Reinvite to start a new term.'
+  }
+  syncDuration()
+  syncPicker()
+  inviteDialog.showModal()
+  inviteDialog.scrollTop=0
+}
+$('open-invite').onclick=()=>openMember()
 $('close-invite').onclick=()=>inviteDialog.close()
 let client,rows=[],busy=false,selected,verified=false
 
@@ -79,7 +134,7 @@ for(const button of manager.querySelectorAll('.workspace-group button')){
 function showSettings(){
   if(!verified)return
   const active=links.find(link=>link.hash===location.hash)
-  if(active?.dataset.panel!=='access')inviteDialog.close()
+  if(active?.dataset.panel!=='access'){inviteDialog.close();confirm.close()}
   $('welcome').hidden=Boolean(active)
   for(const link of links){
     if(link===active)link.setAttribute('aria-current','page')
@@ -92,6 +147,7 @@ function showSettings(){
 window.addEventListener('hashchange',showSettings)
 
 function lock(){
+  actions.close()
   verified=false
   manager.hidden=true
   rows=[]
@@ -108,25 +164,67 @@ function lock(){
   gate.replaceChildren('Workspace sign-in required. ',link)
 }
 
-function memberAction(row,action,label){
+const actions=actionMenu()
+const actionLabels={
+  details:['Member details',SlidersHorizontal],deactivate:['Set inactive',UserMinus],
+  resume:['Resume',UserCheck],reinvite:['Reinvite',MailPlus],resend:['Resend invitation',MailPlus],
+  revoke:['Revoke access',ShieldOff]
+}
+function memberAction(row,action){
+  const [label,icon]=actionLabels[action]
   const button=document.createElement('button')
-  button.textContent=label
-  button.setAttribute('aria-label',label+' '+row.email)
+  button.type='button'
+  button.role='menuitem'
+  button.tabIndex=-1
+  button.dataset.action=action
+  button.append(createElement(icon),label)
   button.onclick=()=>{
-    selected={action,email:row.email,from:row.status}
-    if(action==='restore'||action==='resend')return request(selected)
+    actions.close(true)
+    if(action==='details')return openMember(row)
+    selected={action,email:row.email,revision:row.revision}
+    if(['resume','reinvite','resend'].includes(action))return request(selected)
+    const revoke=action==='revoke'
     confirm.returnValue='cancel'
-    $('question').textContent=action==='pause'?'Pause access?':'Revoke access?'
-    confirm.querySelector('p').textContent=row.email+(action==='pause'
-      ?' will be inactive and unable to sign in until you resume access.'
-      :' will lose access to Cloudbreakr until you invite them again.')
-    confirm.querySelector('[value=confirm]').textContent=label
+    confirm.dataset.action=action
+    $('confirm-icon').replaceChildren(createElement(icon))
+    $('question').textContent=revoke?'Revoke access?':'Make member inactive?'
+    $('confirm-email').textContent=row.email
+    $('confirm-role').textContent=row.role+' \u00b7 '+row.status
+    $('confirm-copy').textContent=revoke
+      ?'Access ends immediately. This member will need a new invitation to sign in again.'
+      :'Access ends immediately. You can resume access later without sending a new invitation.'
+    confirm.querySelector('[value=confirm]').textContent=revoke?'Revoke access':label
     confirm.showModal()
+  }
+  return button
+}
+function actionButton(row){
+  const button=document.createElement('button')
+  button.type='button'
+  button.className='member-trigger'
+  button.setAttribute('aria-label','Actions for '+row.email)
+  button.setAttribute('aria-haspopup','menu')
+  button.setAttribute('aria-controls','member-menu')
+  button.setAttribute('aria-expanded','false')
+  button.append(createElement(Ellipsis),createElement(ChevronDown))
+  function open(last=false){
+    const main={active:'deactivate',scheduled:'deactivate',inactive:'resume',revoked:'reinvite',invited:'resend',expired:'resend'}[row.status]
+    const choices=['details',main]
+    if(row.status!=='revoked')choices.push('revoke')
+    actions.toggle(button,choices.map(action=>memberAction(row,action)),last)
+  }
+  button.onclick=()=>open()
+  button.onkeydown=event=>{
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+      event.preventDefault()
+      open(event.key==='ArrowUp')
+    }
   }
   return button
 }
 
 function render(){
+  actions.close()
   const list=$('members')
   list.replaceChildren()
   const query=search.value.trim().toLowerCase()
@@ -150,15 +248,11 @@ function render(){
     const badge=document.createElement('span')
     badge.className='badge '+row.status
     badge.textContent=row.status
-    const actions=document.createElement('div')
-    actions.className='member-actions'
-    if(row.status==='invited')actions.append(memberAction(row,'resend','Resend'))
-    if(row.status==='active')actions.append(memberAction(row,'pause','Pause'))
-    if(row.status==='inactive')actions.append(memberAction(row,'restore','Resume'))
-    if(row.status==='revoked')actions.append(memberAction(row,'restore','Reinvite'))
-    else actions.append(memberAction(row,'revoke','Revoke'))
+    const controls=document.createElement('div')
+    controls.className='member-actions'
+    controls.append(actionButton(row))
     item.insertCell().append(badge)
-    item.insertCell().append(actions)
+    item.insertCell().append(controls)
   }
 }
 confirm.onclose=()=>{
@@ -166,7 +260,14 @@ confirm.onclose=()=>{
 }
 form.onsubmit=event=>{
   event.preventDefault()
-  request({action:'invite',email:form.elements.email.value.trim().toLowerCase(),role:form.elements.role.value})
+  if(duration.value==='custom'&&!calendar.valid())return calendar.open()
+  request({
+    action:editing?'edit':'invite',revision:editing?.revision,
+    email:form.elements.email.value.trim().toLowerCase(),role:form.elements.role.value,
+    duration:duration.value,
+    start_on:duration.value==='custom'?form.elements.start_on.value:null,
+    end_on:duration.value==='custom'?form.elements.end_on.value:null
+  })
 }
 search.oninput=render
 filter.onchange=render
@@ -174,14 +275,25 @@ $('refresh').onclick=()=>request()
 const syncFilter=enhanceSelect(filter)
 
 function membersQuery(change){
-  const members=client.from('cloudbreakr_members')
-  const fields='email,role,status'
-  if(!change)return members.select(fields).order('created_at',{ascending:false})
-  const {action,email,role}=change
-  if(action==='invite')return members.insert({email,role}).select(fields)
-  const status={revoke:'revoked',pause:'inactive',restore:'invited'}[action]
-  return members.update({status}).eq('email',email).eq('status',change.from).select(fields)
+  if(!change)return client.from('cloudbreakr_directory').select('*').order('created_at',{ascending:false})
+  return client.rpc('manage_cloudbreakr_member',{
+    operation:change.action,account_email:change.email,expected_revision:change.revision??null,
+    new_role:change.role??null,duration:change.duration??null,
+    start_on:change.start_on??null,end_on:change.end_on??null
+  })
 }
+
+// Refresh the visible directory when a deadline passes, including after a sleeping tab wakes.
+function checkDeadlines(){
+  if(!verified||busy||document.hidden||$('access').hidden||inviteDialog.open||confirm.open)return
+  const now=Date.now()
+  if(rows.some(row=>{
+    const deadline=row.status==='scheduled'?row.access_started_at:row.status==='invited'?row.invite_expires_at:row.status==='active'?row.access_ends_at:null
+    return deadline&&Date.parse(deadline)<=now
+  }))request()
+}
+setInterval(checkDeadlines,30000)
+document.addEventListener('visibilitychange',checkDeadlines)
 
 const mailErrors={
   domain:'Resend hasn’t verified the sender domain.',
@@ -237,58 +349,58 @@ async function sendInvitation(email,token){
 async function request(change){
   if(busy||!verified)return
   busy=true
+  actions.close()
   const finish=refreshing($('refresh'))
   let success=false
   $('members').setAttribute('aria-busy','true')
   $('members').inert=true
   form.inert=true
   $('open-invite').disabled=true
-  if(inviteDialog.open)feedback.textContent='Saving invitation…'
+  if(inviteDialog.open)feedback.textContent=editing?'Saving changes...':'Saving invitation...'
   $('refresh').disabled=true
   notice.textContent=''
   delete notice.dataset.state
   try{
     const {data:{session}}=await client.auth.getSession()
     if(!session)return lock()
-    if(change?.action==='resend'){
-      success=await sendInvitation(change.email,session.access_token)
-      return
-    }
     const {data,error,status}=await membersQuery(change)
     if(!verified)return
-    if(change?.action==='pause'&&['23514','42501'].includes(error?.code)){
-      notice.textContent='Check your permissions and run supabase/member-status.sql to enable inactive accounts.'
+    if(['PGRST205','PGRST202','42P01','42883'].includes(error?.code)){
+      notice.dataset.state='error'
+      notice.textContent='Member access needs an update. Run supabase/member-access.sql in the HiCarl v2 SQL Editor, then refresh.'
+      return
+    }
+    if(error?.code==='22023'){
+      notice.dataset.state='error'
+      notice.textContent='Check the dates in Member details. The end date must be today or later and cannot precede the start date.'
+      return
+    }
+    if(error?.code==='42501'){
+      notice.dataset.state='error'
+      notice.textContent='Permission denied. Ask the HiCarl owner to check your access.'
       return
     }
     if([401,403].includes(status))return lock()
     if(error?.code==='23505'||(!error&&change&&!data.length)){
+      notice.dataset.state='error'
       notice.textContent='This account already exists or changed. Refresh the member list.'
-      return
-    }
-    if(['PGRST205','42P01'].includes(error?.code)){
-      for(const field of form.elements)field.disabled=true
-      rows=[]
-      $('count').textContent=''
-      $('members').replaceChildren()
-      notice.textContent='Run supabase/cloudbreakr.sql in the Hicarl v2 SQL Editor, then refresh this list.'
       return
     }
     if(error)throw error
     rows=change?[...data,...rows.filter(row=>row.email!==change.email)]:data
-    for(const field of form.elements)field.disabled=false
     if(change){
       search.value=''
       filter.value=''
       syncFilter()
-      if(change.action==='invite')inviteDialog.close()
+      if(inviteDialog.open)inviteDialog.close()
     }
     if(change)notice.textContent={
-      invite:'Invitation saved.',
-      revoke:'Access revoked.',pause:'Access paused. This account is now inactive.',
-      restore:'Access restored. The account will become active at the next sign-in.'
+      invite:'Invitation saved.',resend:'Invitation renewed.',reinvite:'Invitation renewed.',edit:'Member details updated.',
+      revoke:'Access revoked.',deactivate:'This member is now inactive.',
+      resume:change.action==='resume'?'The member can sign in by '+formatDate(data[0].invite_expires_at)+' to resume access.':''
     }[change.action]
     render()
-    if(change?.action==='invite'||(change?.action==='restore'&&change.from==='revoked')){
+    if(['invite','resend','reinvite'].includes(change?.action)){
       success=await sendInvitation(change.email,session.access_token)
     }else success=true
   }catch{

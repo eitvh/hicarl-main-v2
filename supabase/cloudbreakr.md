@@ -1,6 +1,19 @@
 # App schemas and private storage in hicarl v2
 
-For an existing installation, run [member-status.sql](member-status.sql) once to allow inactive accounts. This preserves current members and the Cloudbreakr login key. Pause marks an active member inactive and blocks the next protected request. Resume returns the account to invited until the next Google sign-in. Revoked accounts require a new invitation.
+## Timed access and seven-day invitations
+
+For existing installations with Google login, apply [member-access.sql](member-access.sql) in the HiCarl v2 Supabase SQL Editor after the member-status migration. For a fresh installation, complete the schema and login setup below first. Run this migration last. It keeps the login key and replaces the old direct write grants with the admin operation. Deploy the admin UI and invitation API together immediately after the migration. The previous UI cannot modify memberships once the direct grants are removed.
+
+- Existing active members keep unlimited access. Old pending invites expire seven days after their original creation date because earlier resends had no recorded timestamps. Use Resend for anyone who still needs access.
+- The first Google sign-in within 168 hours accepts the invitation. At the deadline, the invitation becomes Expired. Resend sets a fresh deadline, including when the previous delivery failed.
+- Reapply `member-access.sql` when upgrading to calendar ranges. The same named Cron job handles expiry. Forever has no end date. Presets start on acceptance and use UTC calendar intervals.
+- Custom uses inclusive Malaysia dates. An invitation must be accepted within seven days or by the end of the range, whichever comes first. Early acceptance shows Scheduled until the first day. Sign in again then.
+- Use Member details to change role or duration. Changing only the role keeps the term. Switching an active member to a relative term starts it immediately. Editing a pending invitation cannot extend its acceptance deadline. Resend to email updated terms.
+- At expiry or after Set inactive, access stops. Resume allows sign-in again without email. Revoke requires Reinvite. Custom dates stay fixed, so update an ended range before restoring access.
+- The directory and protected requests enforce deadlines immediately. Check Supabase Cron for the job `cloudbreakr-expire-members` that persists expired and inactive states every minute. On a host without pg_cron, schedule `select cloudbreakr_private.expire_members();` with a trusted database scheduler.
+- Run `node --test tests/member-access.test.js` for an isolated database test with synthetic users and a disposable key.
+
+## Installation
 
 1. In the [hicarl v2 SQL Editor](https://supabase.com/dashboard/project/sqxgtwepknpzsllfoxee/sql/new), run [cloudbreakr.sql](cloudbreakr.sql) even if you already created the original table. Keep both Hicarl owner hooks enabled. This script moves the table in place and can be rerun.
 2. Run [storage.sql](storage.sql) for private bucket and file permissions. If an app bucket already exists on the first run, the script stops before changing policies. Review that bucket before adopting it. Existing files are never moved or deleted.

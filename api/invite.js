@@ -33,17 +33,17 @@ export async function handleInvite(req,res,env){
   let stage='membership'
   try{
     // The caller's Supabase session and membership policies authorize the send.
-    const url=new URL('/rest/v1/cloudbreakr_members',base.trim())
-    url.search=new URLSearchParams({select:'email,role,status',email:'eq.'+email,status:'eq.invited'})
+    const url=new URL('/rest/v1/cloudbreakr_directory',base.trim())
+    url.search=new URLSearchParams({select:'email,role,status,access_duration,invite_expires_at,access_started_at,access_ends_at',email:'eq.'+email,status:'eq.invited'})
     const lookup=await fetch(url,{headers:{apikey:apikey.trim(),authorization},signal:AbortSignal.timeout(5000)})
     if(!lookup.ok)return res.status(lookup.status===401?401:403).json({stage,reason:'lookup'})
     const [member]=await lookup.json()
-    if(member?.email!==email||member.status!=='invited')return res.status(403).json({stage,reason:'not_pending'})
+    if(member?.email!==email||member.status!=='invited'||!(Date.parse(member.invite_expires_at)>Date.now()))return res.status(403).json({stage,reason:'not_pending'})
     stage='resend'
     const sent=await fetch('https://api.resend.com/emails',{
       method:'POST',signal:AbortSignal.timeout(8000),
       headers:{Authorization:'Bearer '+RESEND_API_KEY.trim(),'Content-Type':'application/json','User-Agent':'hicarl-admin/1.0'},
-      body:JSON.stringify({from:INVITE_FROM.trim(),to:[member.email],...invitation(member.email,member.role)})
+      body:JSON.stringify({from:INVITE_FROM.trim(),to:[member.email],...invitation(member.email,member.role,member.access_duration,member.invite_expires_at,member.access_started_at,member.access_ends_at)})
     })
     const body=await sent.json().catch(()=>null)
     if(!sent.ok)return res.status(502).json({stage,reason:rejection(sent.status,body),providerStatus:sent.status})

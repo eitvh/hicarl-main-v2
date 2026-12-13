@@ -6,7 +6,9 @@ export async function initAccount(){
   const trigger=document.querySelector('#account-trigger')
   const form=dialog.querySelector('#signin')
   const info=dialog.querySelector('#account-info')
-  const login=form.querySelector('button')
+  const login=form.querySelector('.account-action')
+  const direct=(import.meta.env.DEV&&location.hostname==='localhost')||
+    ['www.hicarl.dev','hicarl.dev'].includes(location.hostname)
   const error=form.querySelector('#login-error')
   const logout=info.querySelector('#signout')
   const accountName=info.querySelector('#account-name')
@@ -105,7 +107,15 @@ export async function initAccount(){
     }finally{logout.disabled=false}
   }
 
+  async function googleRequest(body){
+    const response=await fetch('/api/google',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+    })
+    if(!response.ok)throw new Error('Google sign-in unavailable')
+    return response.json()
+  }
   const params=new URLSearchParams(location.search)
+  const state=params.get('state')
   const code=params.get('code')
   const denied=params.has('error')||new URLSearchParams(location.hash.slice(1)).has('error')
   if(code||denied){
@@ -148,8 +158,17 @@ export async function initAccount(){
     auth=client.auth
     if(denied)error.textContent=rejected
     else if(code){
-      const result=await auth.exchangeCodeForSession(code)
-      if(result.error)error.textContent=rejected
+      try{
+        let result
+        if(state?.startsWith('hicarl_')){
+          const {token,nonce}=await googleRequest({action:'finish',code,state})
+          result=await auth.signInWithIdToken({provider:'google',token,nonce})
+        }else{
+          // Keep outstanding Supabase redirects valid during the rollout.
+          result=await auth.exchangeCodeForSession(code)
+        }
+        if(result.error)error.textContent=rejected
+      }catch{error.textContent=rejected}
     }
     auth.onAuthStateChange((event,session)=>{
       // Run verification outside the Supabase auth lock.
@@ -165,10 +184,15 @@ export async function initAccount(){
     login.disabled=true
     error.textContent=''
     try{
-      const result=await auth.signInWithOAuth({
-        provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}
-      })
-      if(result.error)throw result.error
+      if(direct){
+        const {url}=await googleRequest({action:'start'})
+        location.assign(url)
+      }else{
+        const result=await auth.signInWithOAuth({
+          provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}
+        })
+        if(result.error)throw result.error
+      }
     }catch{
       error.textContent='Could not start Google sign-in. Please try again.'
       login.disabled=false
