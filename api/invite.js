@@ -10,7 +10,9 @@ export default async function handler(req,res){
     return res.status(400).end()
   }
   const {VITE_SUPABASE_URL:base,VITE_SUPABASE_PUBLISHABLE_KEY:apikey,RESEND_API_KEY,INVITE_FROM}=process.env
-  if(!base||!apikey||!RESEND_API_KEY||!INVITE_FROM)return res.status(503).end()
+  const missing=['VITE_SUPABASE_URL','VITE_SUPABASE_PUBLISHABLE_KEY','RESEND_API_KEY','INVITE_FROM']
+    .filter(name=>!process.env[name]?.trim())
+  if(missing.length)return res.status(503).json({missing})
   try{
     // The caller's Supabase session and membership policies authorize the send.
     const url=new URL('/rest/v1/cloudbreakr_members',base)

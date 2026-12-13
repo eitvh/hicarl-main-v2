@@ -145,7 +145,10 @@ async function sendInvitation(email,token){
       return true
     }
     if(result.status===503){
-      notice.textContent='Invitation saved. Configure email delivery, then choose Resend.'
+      const config=await result.json().catch(()=>null)
+      notice.textContent=config?.missing?.length
+        ?'Invitation saved. Set '+config.missing.join(', ')+' in Vercel Production, redeploy, then choose Resend.'
+        :'Invitation saved. Email service unavailable. Try Resend later.'
       return false
     }
   }catch{

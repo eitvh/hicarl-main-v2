@@ -50,3 +50,13 @@ test('reports provider rejection',async t=>{
   const {res}=await run(t,req,[member],false)
   assert.equal(res.code,502)
 })
+
+test('missing sender reports only the variable name and never contacts Resend',async t=>{
+  const sender=process.env.INVITE_FROM
+  t.after(()=>{process.env.INVITE_FROM=sender})
+  delete process.env.INVITE_FROM
+  const {calls,res}=await run(t,req,[])
+  assert.equal(res.code,503)
+  assert.deepEqual(res.body,{missing:['INVITE_FROM']})
+  assert.equal(calls.length,0)
+})
