@@ -1,4 +1,5 @@
 import {paint} from './landscape'
+import {workspaceClient} from './auth'
 
 export async function initAccount(){
   const dialog=document.querySelector('#account')
@@ -140,13 +141,7 @@ export async function initAccount(){
   }
 
   try{
-    const url=import.meta.env.VITE_SUPABASE_URL
-    const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-    if(!url||!key?.startsWith('sb_publishable_'))throw new Error('Missing Supabase config')
-    const {createClient}=await import('@supabase/supabase-js')
-    auth=createClient(url,key,{auth:{
-      flowType:'pkce',storage:sessionStorage,detectSessionInUrl:false
-    }}).auth
+    auth=(await workspaceClient()).auth
     if(denied)error.textContent=rejected
     else if(code){
       const result=await auth.exchangeCodeForSession(code)

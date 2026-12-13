@@ -74,6 +74,8 @@ body:has(#account[open]){overflow:hidden}
 #account small{display:block;color:var(--muted);margin-top:4px;font-size:13px}
 #account #signin small{text-align:center;margin-top:16px;font-size:12px}
 #account-info{position:relative}
+.admin-link{margin-top:16px;padding:13px 16px;gap:10px;border-radius:16px;background:var(--button);color:var(--label);font-weight:650}
+.admin-link svg:last-child{margin-left:auto}
 .account-user{gap:15px;padding:20px 0 22px}
 .account-user .avatar{
   width:72px;height:72px;flex:none;border-radius:20px;font-size:33px;font-weight:650;

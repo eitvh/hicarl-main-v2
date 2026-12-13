@@ -40,6 +40,7 @@ const links=[...document.querySelectorAll('.contents a')]
 const sections=links.map(link=>document.querySelector(link.hash))
 let current
 function markSection(){
+  if(!links.length)return
   const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-2
   // Short sections can share the same final scroll position.
   const target=links.findIndex(link=>link.hash===location.hash)

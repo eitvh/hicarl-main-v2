@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f0">
+  <title>Cloudbreakr Admin | Hicarl Workspace</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/logo.svg">
+  <script>
+    try {
+      document.documentElement.classList.toggle('dark', localStorage.getItem('hicarl-landscape') === 'dark')
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/legal.css">
+  <link rel="stylesheet" href="/src/admin.css">
+  <script type="module" src="/src/admin.js"></script>
+</head>
+<body class="legal">
+  <header>
+    <a href="/" aria-label="Hicarl home" class="brand"><span class="wordmark" aria-hidden="true">hicarl<b>.</b></span></a>
+    <a class="back-home" href="/"><i data-lucide="undo-2"></i><span>Workspace</span></a>
+    <button id="theme" role="switch" aria-label="Light mode" aria-checked="true"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
+  </header>
+  <main>
+    <div class="legal-cover">
+      <div class="cover-scene" aria-hidden="true">
+        <canvas></canvas>
+        <svg class="flock" viewBox="0 0 90 28">
+          <path d="M2 13Q7 12 10 18Q13 11 18 11"/>
+          <path d="M20 19Q28 18 32 26Q37 16 45 16"/>
+          <path d="M38 5Q45 4 48 12Q51 4 59 3"/>
+          <path d="M68 12Q74 11 77 17Q80 10 86 10"/>
+        </svg>
+      </div>
+      <div class="legal-kicker"><i data-lucide="shield-check"></i> Hicarl Workspace</div>
+      <h1>Workspace <em>admin</em></h1>
+      <div class="byline">Cloudbreakr access and private files</div>
+    </div>
+    <div id="gate" role="status">Checking your owner session…</div>
+    <div id="manager" hidden>
+      <div class="workspace-title">
+        <img src="/cloudbreakr-symbol.png" width="44" height="44" alt="">
+        <div><h2>Cloudbreakr</h2><small>cloudbreakr.hicarl.dev</small></div>
+        <button id="refresh" aria-label="Refresh member list"><i data-lucide="refresh-cw"></i></button>
+      </div>
+      <form id="invite">
+        <label>Google account<input name="email" required type="email" maxlength="254" placeholder="name@example.com" autocomplete="off"></label>
+        <label>Role<select name="role"><option value="member">Member</option><option value="admin">Admin</option></select></label>
+        <button class="primary"><i data-lucide="user-plus"></i>Add invitation</button>
+      </form>
+      <small>Invitations are for Cloudbreakr only. Share the workspace link yourself after adding an email.</small>
+      <div id="notice" role="status"></div>
+      <div class="toolbar">
+        <h2>Members <span id="count"></span></h2>
+        <input type="search" id="search" placeholder="Search by email" aria-label="Search by email">
+      </div>
+      <div id="members"></div>
+      <details class="storage">
+        <summary>Private storage</summary>
+        <small>Each app has its own private bucket. Only your Hicarl owner account can access these folders.</small>
+        <dl id="folders"></dl>
+        <button id="provision" type="button" class="primary">Set up folders</button>
+        <div id="storage-status" role="status"></div>
+      </details>
+    </div>
+  </main>
+  <dialog id="confirm" aria-labelledby="question">
+    <form method="dialog">
+      <h2 id="question">Revoke access?</h2>
+      <p></p>
+      <div><button autofocus value="cancel">Cancel</button><button class="primary" value="revoke">Revoke</button></div>
+    </form>
+  </dialog>
+  <canvas id="landscape" aria-hidden="true"></canvas>
+  <footer>
+    <div class="footer-info">
+      <span>© 2026 hicarl.</span>
+      <nav aria-label="Legal">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
