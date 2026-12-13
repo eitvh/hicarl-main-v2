@@ -73,7 +73,8 @@ export function initPreviews(){
     action.href=link.href
     for(const preview of card.querySelectorAll('[data-site]'))preview.hidden=preview.dataset.site!==site
     card.querySelector('.handle-text').textContent=link.dataset.preview?link.hostname:site==='portfolio'?'Hafiz Haiqal':'@'+link.pathname.split('/').filter(Boolean).pop()
-    card.querySelector('.preview-details strong').textContent=link.dataset.preview?'Open workspace':'View '+name
+      const tool=link.querySelector('strong')?.textContent
+      card.querySelector('.preview-details strong').textContent=tool?'Open '+tool:link.dataset.preview?'Open workspace':'View '+name
     link.setAttribute('aria-expanded','true')
     card.hidden=false
     card.inert=false
@@ -83,7 +84,8 @@ export function initPreviews(){
     let firstTap=false
     link.setAttribute('aria-controls',card.id)
     link.setAttribute('aria-expanded','false')
-    link.addEventListener('pointerenter',event=>{
+      const trigger=link.closest('.tool-grid')?link.querySelector('strong'):link
+      trigger.addEventListener('pointerenter',event=>{
       if(event.pointerType==='mouse')show(link)
     })
     link.addEventListener('pointerleave',event=>{

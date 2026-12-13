@@ -1,18 +1,73 @@
 import './legal'
 import {initPreviews} from './header'
-import {createIcons,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck} from 'lucide'
+import {createIcons,createElement,Copy,Blocks,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck,X} from 'lucide'
 import {enhanceSelect,refreshing} from './admin-controls'
 import {workspaceClient,hasWorkspaceAccess} from './auth'
 import {reduced} from './scene'
-import {initBackups} from './backups'
 
-createIcons({icons:{ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck}})
+createIcons({icons:{Blocks,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck,X}})
 const $=id=>document.getElementById(id)
 const gate=$('gate'),manager=$('manager'),form=$('invite'),notice=$('notice')
 const search=$('search'),filter=$('status-filter'),confirm=$('confirm')
-let client,rows=[],busy=false,selected,verified=false,setupAccounts
+const inviteDialog=$('invite-dialog'),feedback=$('invite-feedback')
+$('open-invite').onclick=()=>{
+  form.reset()
+  feedback.textContent=''
+  inviteDialog.showModal()
+}
+$('close-invite').onclick=()=>inviteDialog.close()
+let client,rows=[],busy=false,selected,verified=false
 
 const links=[...manager.querySelectorAll('.settings-nav a')]
+const copyStatus=$('copy-status')
+const loginMethods={
+  github:'username',googlecloud:'Gmail',hostinger:'Gmail',
+  resend:'GitHub',supabase:'GitHub',vercel:'Gmail'
+}
+function loginHint(method){
+  const hint=document.createElement('span')
+  hint.className='login-hint'
+  hint.tabIndex=0
+  hint.setAttribute('role','img')
+  hint.setAttribute('aria-label','Sign in with '+method)
+  if(method==='username')hint.append(createElement(UserRound))
+  else{
+    const logo=new Image(17,17)
+    logo.src='/tools/'+method.toLowerCase()+'.svg'
+    logo.alt=''
+    hint.append(logo)
+  }
+  return hint
+}
+let copyTimer
+for(const link of manager.querySelectorAll('.tool-grid a')){
+  const card=document.createElement('div')
+  card.className='tool-card'
+  const button=document.createElement('button')
+  button.type='button'
+  button.className='copy-url'
+  button.title='Copy '+link.querySelector('strong').textContent+' URL'
+  button.setAttribute('aria-label',button.title)
+  button.append(createElement(Copy),createElement(Check))
+  link.replaceWith(card)
+  card.append(link,button,loginHint(loginMethods[link.dataset.preview]))
+  button.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(link.href)
+    }catch{
+      window.prompt('Copy this dashboard URL',link.href)
+      return
+    }
+    clearTimeout(copyTimer)
+    manager.querySelector('.copy-url.copied')?.classList.remove('copied')
+    button.classList.add('copied')
+    copyStatus.textContent='URL copied'
+    copyTimer=setTimeout(()=>{
+      button.classList.remove('copied')
+      copyStatus.textContent=''
+    },1800)
+  }
+}
 initPreviews()
 function expand(button,open){
   button.setAttribute('aria-expanded',String(open))
@@ -24,6 +79,7 @@ for(const button of manager.querySelectorAll('.workspace-group button')){
 function showSettings(){
   if(!verified)return
   const active=links.find(link=>link.hash===location.hash)
+  if(active?.dataset.panel!=='access')inviteDialog.close()
   $('welcome').hidden=Boolean(active)
   for(const link of links){
     if(link===active)link.setAttribute('aria-current','page')
@@ -31,10 +87,6 @@ function showSettings(){
     $(link.dataset.panel).hidden=link!==active
   }
   document.title=active?active.textContent+' | HiCarl admin':'Workspace admin | HiCarl'
-  if(active?.dataset.panel==='accounts'&&setupAccounts){
-    setupAccounts()
-    setupAccounts=null
-  }
   if(active?.dataset.panel==='access'&&!$('members').childElementCount)request()
 }
 window.addEventListener('hashchange',showSettings)
@@ -44,10 +96,8 @@ function lock(){
   manager.hidden=true
   rows=[]
   $('members').replaceChildren()
-  $('account-list').replaceChildren()
-  $('backup-form').reset()
-  $('backup-confirm').close()
   confirm.close()
+  inviteDialog.close()
   form.reset()
   search.value=''
   filter.value=''
@@ -83,17 +133,18 @@ function render(){
   const results=rows.filter(row=>row.email.includes(query)&&(!filter.value||row.status===filter.value))
   $('count').textContent=results.length
   if(!results.length){
-    const empty=document.createElement('div')
+    const empty=list.insertRow().insertCell()
+    empty.colSpan=4
     empty.className='empty'
     empty.textContent=rows.length?'No matching accounts. Try another email or status.':'No invitations yet. Invite someone with their Google email to get started.'
-    list.append(empty)
   }
   for(const row of results){
-    const item=document.createElement('div')
+    const item=list.insertRow()
     item.className='member'
-    const email=document.createElement('strong')
+    const email=item.insertCell()
+    email.className='account-email'
     email.textContent=row.email
-    const role=document.createElement('span')
+    const role=item.insertCell()
     role.className='role'
     role.textContent=row.role
     const badge=document.createElement('span')
@@ -106,8 +157,8 @@ function render(){
     if(row.status==='inactive')actions.append(memberAction(row,'restore','Resume'))
     if(row.status==='revoked')actions.append(memberAction(row,'restore','Reinvite'))
     else actions.append(memberAction(row,'revoke','Revoke'))
-    item.append(email,role,badge,actions)
-    list.append(item)
+    item.insertCell().append(badge)
+    item.insertCell().append(actions)
   }
 }
 confirm.onclose=()=>{
@@ -132,6 +183,32 @@ function membersQuery(change){
   return members.update({status}).eq('email',email).eq('status',change.from).select(fields)
 }
 
+const mailErrors={
+  domain:'Resend hasn’t verified the sender domain.',
+  testing:'Resend only allows test emails for this sender.',
+  key:'Resend rejected the sending key.',
+  denied:'Resend blocked this invitation (403).',
+  invalid:'Resend rejected the email details.',
+  rate:'Too many requests. Try again shortly.',
+  quota:'Resend’s sending limit has been reached.',
+  unavailable:'Resend couldn’t process the invitation.',
+  unknown:'No confirmation from Resend.'
+}
+
+function mailError(message,logs=false){
+  notice.dataset.state='error'
+  notice.textContent=message
+  if(logs){
+    const link=document.createElement('a')
+    link.href='https://resend.com/logs'
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.textContent='View logs'
+    notice.append(link)
+  }
+  return false
+}
+
 async function sendInvitation(email,token){
   notice.textContent='Sending invitation…'
   try{
@@ -140,22 +217,21 @@ async function sendInvitation(email,token){
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
       body:JSON.stringify({email})
     })
-    if(result.ok&&(await result.json()).queued){
-      notice.textContent='Invitation email queued for '+email+'.'
+    const data=await result.json().catch(()=>null)
+    if(result.ok&&data?.queued){
+      notice.textContent='Invitation queued.'
       return true
     }
-    if(result.status===503){
-      const config=await result.json().catch(()=>null)
-      notice.textContent=config?.missing?.length
-        ?'Invitation saved. Set '+config.missing.join(', ')+' in Vercel Production, redeploy, then choose Resend.'
-        :'Invitation saved. Email service unavailable. Try Resend later.'
-      return false
-    }
+    if(data?.stage==='resend')return mailError(mailErrors[data.reason]||mailErrors.unknown,true)
+    if(data?.missing?.length)return mailError('Missing in Vercel: '+data.missing.join(', ')+'.')
+    if(result.status===401)return mailError('Session expired. Sign in again.')
+    if(data?.reason==='not_pending')return mailError('No pending invitation found.')
+    if(data?.stage==='membership')return mailError('Couldn’t verify the invitation in Supabase.')
+    if(result.status===400)return mailError('Check the email address.')
+    return mailError('Invitation service unavailable ('+result.status+').')
   }catch{
-    // Membership was saved even if the provider response was lost.
+    return mailError('Connection interrupted. Check the send status.',true)
   }
-  notice.textContent='Email unconfirmed. Refresh the list, then choose Resend or share cloudbreakr.hicarl.dev.'
-  return false
 }
 
 async function request(change){
@@ -166,8 +242,11 @@ async function request(change){
   $('members').setAttribute('aria-busy','true')
   $('members').inert=true
   form.inert=true
+  $('open-invite').disabled=true
+  if(inviteDialog.open)feedback.textContent='Saving invitation…'
   $('refresh').disabled=true
   notice.textContent=''
+  delete notice.dataset.state
   try{
     const {data:{session}}=await client.auth.getSession()
     if(!session)return lock()
@@ -201,7 +280,7 @@ async function request(change){
       search.value=''
       filter.value=''
       syncFilter()
-      if(change.action==='invite')form.reset()
+      if(change.action==='invite')inviteDialog.close()
     }
     if(change)notice.textContent={
       invite:'Invitation saved.',
@@ -220,6 +299,11 @@ async function request(change){
     $('members').removeAttribute('aria-busy')
     $('members').inert=false
     form.inert=false
+    $('open-invite').disabled=form.elements.email.disabled
+    if(inviteDialog.open){
+      feedback.textContent=notice.textContent
+      notice.textContent=''
+    }
     $('refresh').disabled=false
   }
 }
@@ -268,7 +352,6 @@ async function start(){
     })
   }
   manager.hidden=false
-  setupAccounts=()=>initBackups(client,claims,()=>verified)
   import('./buttons').then(({initButtons})=>initButtons(reduced))
   showSettings()
 }

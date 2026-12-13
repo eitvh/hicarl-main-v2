@@ -50,7 +50,7 @@
           </button>
           <div class="submenu" id="hicarl-menu" inert>
             <div>
-              <a href="#hicarl/access" data-panel="accounts"><i data-lucide="key-round"></i>Account access</a>
+              <a href="#hicarl/tools" data-panel="platform-tools"><i data-lucide="blocks"></i>Platform tools</a>
               <a href="#hicarl/analytics" data-panel="hicarl-analytics"><i data-lucide="chart-column"></i>Analytics</a>
             </div>
           </div>
@@ -88,14 +88,18 @@
             <h2 class="workspace-brand"><span class="hicarl-name paired"><img src="/hicarl-cloudbreakr.svg" alt="">hicarl<b>.</b></span><span class="cross">×</span><span class="cloud-name"><img src="/cloudbreakr-symbol.png" alt="">cloudbreakr</span></h2>
             <a data-preview="cloudbreakr" href="https://cloudbreakr.hicarl.dev/" target="_blank" rel="noopener noreferrer">cloudbreakr.hicarl.dev</a>
           </div>
-          <div class="panel invitation">
+          <dialog class="panel invitation" id="invite-dialog" aria-labelledby="invite-title">
+            <button id="close-invite" type="button" aria-label="Close invitation form"><i data-lucide="x"></i></button>
             <div class="invite-intro">
               <span class="invite-icon"><i data-lucide="mail-plus"></i></span>
-              <div><h3>Invite a member</h3>
-                <small>Use any Google account, including a personal Gmail address.</small>
+              <div><h3 id="invite-title">Invite a member</h3>
+                <small>Send a Cloudbreakr invitation to a Google account.</small>
               </div>
             </div>
             <form id="invite">
+              <label class="invite-email">Google account
+                <span><i data-lucide="at-sign"></i><input name="email" required autofocus type="email" maxlength="254" placeholder="name@example.com" autocomplete="off"></span>
+              </label>
               <fieldset>
                 <legend>Access level</legend>
                 <label><input type="radio" name="role" value="member" checked>
@@ -105,15 +109,16 @@
                   <i data-lucide="shield-check"></i><span>Admin<small>Run manual jobs</small></span>
                 </label>
               </fieldset>
-              <label class="invite-email">Google account
-                <span><i data-lucide="at-sign"></i><input name="email" required type="email" maxlength="254" placeholder="name@example.com" autocomplete="off"></span>
-              </label>
               <button class="primary depth-link"><i data-lucide="mail-plus"></i>Send invitation</button>
             </form>
-          </div>
-          <div class="directory">
-            <div class="toolbar">
+            <div id="invite-feedback" role="status"></div>
+          </dialog>
+          <div class="directory panel">
+            <div class="directory-heading">
               <h3 id="members-title">Members <span id="count"></span></h3>
+              <button class="primary depth-link" id="open-invite" type="button" aria-haspopup="dialog"><i data-lucide="user-plus"></i>Invite a member</button>
+            </div>
+            <div class="toolbar">
               <button class="refresh" id="refresh" aria-label="Refresh member list" title="Refresh member list"><i data-lucide="refresh-cw"></i><i data-lucide="check"></i></button>
               <label class="search-box"><i data-lucide="search"></i><input type="search" id="search" placeholder="Search by email" aria-label="Search by email"></label>
               <select id="status-filter" aria-label="Filter members by status">
@@ -122,43 +127,62 @@
                 <option value="revoked">Revoked</option>
               </select>
             </div>
-            <div id="members" role="region" aria-labelledby="members-title" aria-live="polite" tabindex="0"></div>
+            <div class="table-scroll" role="region" aria-labelledby="members-title" tabindex="0">
+              <table aria-labelledby="members-title">
+                <thead><tr><th scope="col">Google account</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="members" aria-live="polite"></tbody>
+              </table>
+            </div>
             <div id="notice" role="status"></div>
           </div>
         </div>
-        <div id="accounts" hidden>
+        <div id="platform-tools" hidden>
           <div class="workspace-title">
             <h2 class="workspace-brand"><span class="hicarl-name"><img src="/logo.svg" alt="">hicarl<b>.</b></span></h2>
             <a data-preview="hicarl" href="https://hicarl.dev/" target="_blank" rel="noopener noreferrer">hicarl.dev</a>
           </div>
-          <div class="panel">
-            <h3>Account access</h3>
-            <small id="backup-help">A backup Google account can sign in to this workspace and manage Cloudbreakr invitations. Only the primary account can change backup access.</small>
-            <form id="backup-form" hidden>
-              <label>Backup Google email<input type="email" required maxlength="254" name="email" placeholder="name@example.com" autocomplete="off" aria-describedby="backup-help"></label>
-              <button class="primary depth-link"><i data-lucide="user-plus"></i>Add backup</button>
-            </form>
-            <div id="backup-status" role="status"></div>
-          </div>
-          <div class="toolbar">
-            <h3>Google accounts</h3>
-            <button class="refresh" id="reload-accounts" aria-label="Refresh Google accounts" title="Refresh Google accounts"><i data-lucide="refresh-cw"></i><i data-lucide="check"></i></button>
-          </div>
-          <div id="account-list"></div>
+          <section class="tool-directory" aria-labelledby="tools-title">
+            <h3 id="tools-title">Platform tools <span id="copy-status" role="status"></span></h3>
+            <div class="tool-grid">
+              <a href="https://github.com/dashboard" data-preview="github" target="_blank" rel="noopener noreferrer">
+                <img src="/tools/github.svg" width="42" height="42" alt="">
+                <span><strong>GitHub</strong><small>Code repositories</small></span>
+              </a>
+              <a href="https://console.cloud.google.com/auth/clients" data-preview="googlecloud" target="_blank" rel="noopener noreferrer">
+                <img src="/tools/googlecloud.svg" width="42" height="42" alt="">
+                <span><strong>Google Cloud</strong><small>Google sign-in and OAuth</small></span>
+              </a>
+              <a href="https://hpanel.hostinger.com/domains" data-preview="hostinger" target="_blank" rel="noopener noreferrer">
+                <img src="/tools/hostinger.svg" width="42" height="42" alt="">
+                <span><strong>Hostinger</strong><small>Domains and DNS</small></span>
+              </a>
+              <a href="https://resend.com/emails" data-preview="resend" target="_blank" rel="noopener noreferrer">
+                <img src="/tools/resend.svg" width="42" height="42" alt="">
+                <span><strong>Resend</strong><small>Invitation emails</small></span>
+              </a>
+              <a href="https://supabase.com/dashboard/projects" data-preview="supabase" target="_blank" rel="noopener noreferrer">
+                <img src="/tools/supabase.svg" width="42" height="42" alt="">
+                <span><strong>Supabase</strong><small>Database, auth and storage</small></span>
+              </a>
+              <a href="https://vercel.com/dashboard" data-preview="vercel" target="_blank" rel="noopener noreferrer">
+                <img src="/tools/vercel.svg" width="42" height="42" alt="">
+                <span><strong>Vercel</strong><small>Deployments and settings</small></span>
+              </a>
+            </div>
+          </section>
         </div>
       </div>
     </div>
   </main>
-  <dialog id="backup-confirm" aria-labelledby="backup-question">
-    <form method="dialog">
-      <h2 id="backup-question"></h2>
-      <p></p>
-      <div><button autofocus value="cancel">Cancel</button><button class="primary" value="confirm"></button></div>
-    </form>
-  </dialog>
   <aside id="preview" hidden aria-label="Website preview">
     <a target="_blank" rel="noopener noreferrer">
       <div class="snapshot">
+        <img data-site="github" src="/tools/github.jpg" alt="GitHub homepage" width="768" height="456" loading="lazy" hidden>
+        <img data-site="googlecloud" src="/tools/googlecloud.jpg" alt="Google Cloud homepage" width="768" height="456" loading="lazy" hidden>
+        <img data-site="hostinger" src="/tools/hostinger.jpg" alt="Hostinger homepage" width="768" height="456" loading="lazy" hidden>
+        <img data-site="resend" src="/tools/resend.jpg" alt="Resend homepage" width="768" height="456" loading="lazy" hidden>
+        <img data-site="supabase" src="/tools/supabase.jpg" alt="Supabase homepage" width="768" height="456" loading="lazy" hidden>
+        <img data-site="vercel" src="/tools/vercel.jpg" alt="Vercel homepage" width="768" height="456" loading="lazy" hidden>
         <img data-site="hicarl" src="/hicarl-workspace.jpg" alt="HiCarl homepage" width="1160" height="760">
         <img data-site="cloudbreakr" src="/cloudbreakr-workspace.jpg" alt="Cloudbreakr sign-in page" width="1160" height="760">
       </div>

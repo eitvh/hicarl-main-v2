@@ -1,10 +1,35 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import handler from '../api/invite.js'
+import {browserInvitation,invitation} from '../emails/cloudbreakr.js'
 
 const email='alex+team@example.com'
 const member={email,status:'invited',role:'admin'}
 const req={method:'POST',headers:{authorization:'Bearer test'},body:{email,role:'member'}}
+test('branded invitations use labeled links and keep personal details out of the browser page',()=>{
+  const page=browserInvitation()
+  assert.doesNotMatch(page,/cid:/)
+  assert.doesNotMatch(page,/Member access|Admin access|View in browser|@example.com/)
+  assert.match(page,/href="https:\/\/cloudbreakr\.hicarl\.dev\/"/)
+  for(const role of ['member','admin']){
+    const {subject,html,attachments}=invitation(email,role)
+    assert.equal(subject,'You’re invited to hicarl. × cloudbreakr workspace')
+    assert.equal(attachments,undefined)
+    assert.doesNotMatch(html+page,/cid:|\.gif|data:image/i)
+    for(const asset of ['invite-ribbons','invite-key','invite-google','cloudbreakr-symbol']){
+      assert.ok(html.includes('src="https://www.hicarl.dev/'+asset+'.png?v=2"'))
+      const bytes=readFileSync(new URL('../public/'+asset+'.png',import.meta.url))
+      assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+      assert.ok(page.includes('src="/'+asset+'.png"'))
+    }
+    assert.ok(html.includes('>'+email+'</a>'))
+    assert.match(html,/hicarl\. × cloudbreakr/)
+    assert.match(html,/href="https:\/\/www\.hicarl\.dev\/invitation"[^>]*>View in browser/)
+    assert.doesNotMatch(html.replace(/<[^>]*>/g,''),/https?:\/\//)
+    assert.match(html,role==='admin'?/Admin access/:/Member access/)
+  }
+})
 Object.assign(process.env,{
   VITE_SUPABASE_URL:'https://db.example.com',VITE_SUPABASE_PUBLISHABLE_KEY:'public',
   RESEND_API_KEY:'test-key',INVITE_FROM:'test@example.com'
@@ -14,7 +39,8 @@ async function run(t,request,rows,accepted=true){
   const calls=[]
   t.mock.method(globalThis,'fetch',async(url,options)=>{
     calls.push({url:new URL(url),...options})
-    if(calls.length===1)return Response.json(rows)
+    if(calls.length===1)return rows instanceof Response?rows:Response.json(rows)
+    if(accepted instanceof Response)return accepted
     return accepted?Response.json({id:'message'}):new Response(null,{status:429})
   })
   const res={setHeader(){},status(code){this.code=code;return this},end(){},json(body){this.body=body}}
@@ -49,6 +75,25 @@ test('rejects missing credentials',async t=>{
 test('reports provider rejection',async t=>{
   const {res}=await run(t,req,[member],false)
   assert.equal(res.code,502)
+  assert.equal(res.body.reason,'rate')
+})
+
+for(const [name,message,reason] of [
+  ['validation_error','The example.com domain is not verified.','domain'],
+  ['restricted_api_key','API key is not active','key'],
+  ['validation_error','You can only send testing emails to your own email address','testing'],
+  ['validation_error','Private account details','denied']
+]){
+  test('reports a safe reason for Resend 403 — '+reason,async t=>{
+    const {res}=await run(t,req,[member],Response.json({name,message},{status:403}))
+    assert.deepEqual(res.body,{stage:'resend',reason,providerStatus:403})
+  })
+}
+
+test('distinguishes a failed membership check from a sending failure',async t=>{
+  const {calls,res}=await run(t,req,new Response(null,{status:403}))
+  assert.equal(calls.length,1)
+  assert.deepEqual(res.body,{stage:'membership',reason:'lookup'})
 })
 
 test('missing sender reports only the variable name and never contacts Resend',async t=>{
