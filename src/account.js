@@ -111,6 +111,8 @@ export async function initAccount(){
     const response=await fetch('/api/google',{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
     })
+    // Only fall back before a flow starts. Never retry a rejected code exchange.
+    if(body.action==='start'&&response.status===503)return null
     if(!response.ok)throw new Error('Google sign-in unavailable')
     return response.json()
   }
@@ -184,15 +186,15 @@ export async function initAccount(){
     login.disabled=true
     error.textContent=''
     try{
-      if(direct){
-        const {url}=await googleRequest({action:'start'})
-        location.assign(url)
-      }else{
-        const result=await auth.signInWithOAuth({
-          provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}
-        })
-        if(result.error)throw result.error
+      const flow=direct?await googleRequest({action:'start'}):null
+      if(flow){
+        location.assign(flow.url)
+        return
       }
+      const result=await auth.signInWithOAuth({
+        provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}
+      })
+      if(result.error)throw result.error
     }catch{
       error.textContent='Could not start Google sign-in. Please try again.'
       login.disabled=false

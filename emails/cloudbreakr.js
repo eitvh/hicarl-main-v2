@@ -13,7 +13,7 @@ export function invitation(email,role,duration='forever',deadline,start,end){
   const expiry=deadline?' by '+new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'}).format(new Date(deadline))+' MYT':' within 7 days'
   const account=email.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
   const level=role==='admin'?'Admin':'Member'
-  const permissions=role==='admin'?'View the dashboard and run manual jobs.':'View the team dashboard.'
+  const permissions=role==='admin'?'Full Cloudbreakr access, including managing and creating manual jobs.':'View monitoring and use your own Personal Library. You cannot manage or create jobs.'
   const description=permissions+' '+term+' Sign in with Google'+expiry+' to accept.'
   const text=`${subject}\n\n${level} access · ${description}\n\nSign in with your Google account (${email}) to join the workspace.\n${url}\n\nIf you weren’t expecting this invitation, you can ignore it.`
   const html=render({level,description,account,mailto:encodeURIComponent(email).replace('%40','@')})

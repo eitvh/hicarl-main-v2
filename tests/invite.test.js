@@ -13,7 +13,10 @@ test('branded invitations use labeled links and keep personal details out of the
   assert.doesNotMatch(page,/Member access|Admin access|View in browser|@example.com/)
   assert.match(page,/href="https:\/\/cloudbreakr\.hicarl\.dev\/"/)
   for(const role of ['member','admin']){
-    const {subject,html,attachments}=invitation(email,role)
+    const {subject,html,text,attachments}=invitation(email,role)
+    for(const message of [html,text]){
+      assert.match(message,role==='admin'?/Full Cloudbreakr access, including managing and creating manual jobs/:/View monitoring and use your own Personal Library/)
+    }
     assert.equal(subject,'You’re invited to hicarl. × cloudbreakr workspace')
     assert.equal(attachments,undefined)
     assert.doesNotMatch(html+page,/cid:|\.gif|data:image/i)
