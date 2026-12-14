@@ -116,6 +116,7 @@ em svg{position:absolute;left:4%;width:102%;bottom:0}
 .module-source{position:relative;z-index:2;width:fit-content;gap:5px;padding:5px 0;margin-bottom:-5px;color:var(--accent);font-size:13px}
 .module-source:hover,.module-source:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .module-source svg{width:14px;height:14px}
+.module-description{display:block;margin-top:5px;color:var(--accent);font-size:13px;font-weight:600}
 .module>svg{margin-left:12px;width:30px;height:30px;padding:6px;border-radius:50%;background:var(--button);color:var(--label);transition:transform .25s}
 .module:hover,.module:focus-within{border-color:var(--accent);box-shadow:0 9px 24px #19372724}
 @media(prefers-reduced-motion:no-preference){
@@ -225,18 +226,20 @@ footer{gap:14px}
 .depth-link .label{display:flex;align-items:center;gap:inherit;pointer-events:none}
 
 
-.brand{container-type:inline-size;flex:none;width:106px;aspect-ratio:3.1;color:var(--button)}
-.scrolled .brand{width:92px}
-@media(max-width:880px){.brand{width:88px}.scrolled .brand{width:78px}}
-@media(max-width:370px){.brand{width:73px}.scrolled .brand{width:66px}}
+.brand{container-type:inline-size;flex:none;width:146px;aspect-ratio:4.3;gap:5%;color:var(--button)}
+.brand img{width:23%;flex:none}
+.scrolled .brand{width:127px}
+@media(max-width:880px){.brand{width:121px}.scrolled .brand{width:108px}}
+@media(max-width:440px){.brand{width:101px}.scrolled .brand{width:91px}}
+@media(max-width:350px){.brand{width:84px}.scrolled .brand{width:80px}}
 @media(max-width:600px){
   header .portfolio{font-size:13px;height:40px}
 }
-@media(max-width:480px){
+@media(max-width:540px){
   header .portfolio{padding:0 10px}
   header .portfolio .social{display:none}
 }
-@media(max-width:402px){
+@media(max-width:470px){
   header .portfolio{width:40px;padding:0;justify-content:center}
   header .portfolio .social{display:block;width:20px;height:20px}
   .portfolio-name{display:none}
@@ -248,7 +251,7 @@ footer{gap:14px}
   #theme svg{width:15px}
   #music{width:38px;height:38px}
 }
-.wordmark{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;isolation:isolate;font:700 31cqw/1 "Space Grotesk Variable",sans-serif;letter-spacing:-.068em}
+.wordmark{position:relative;display:flex;align-items:center;justify-content:center;width:72%;height:100%;isolation:isolate;font:700 22.4cqw/1 "Space Grotesk Variable",sans-serif;letter-spacing:-.068em}
 .wordmark span{display:inline-block;pointer-events:none}
 .wordmark span:last-child,.wordmark b{color:#ce823f}
 .dark .wordmark span:last-child{color:#ffcb88}

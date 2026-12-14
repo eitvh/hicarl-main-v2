@@ -69,7 +69,7 @@ export function actionMenu(){
 }
 
 // Keep the form's native value, reset behavior and disabled state.
-export function enhanceSelect(select,{calendar=false}={}){
+export function enhanceSelect(select,{calendar=false,renderOption,disabledText}={}){
   const dialog=select.closest("dialog")
   const button=document.createElement('button')
   const menu=document.createElement('div')
@@ -100,7 +100,9 @@ export function enhanceSelect(select,{calendar=false}={}){
     const item=document.createElement('div')
     item.id=menu.id+'-'+i
     item.role='option'
-    item.append(icon(option.value),option.text,createElement(Check))
+    if(renderOption)item.append(renderOption(option))
+    else item.append(icon(option.value),option.text)
+    item.append(createElement(Check))
     item.onpointerdown=event=>event.preventDefault()
     item.onclick=()=>choose(i)
     menu.append(item)
@@ -108,10 +110,14 @@ export function enhanceSelect(select,{calendar=false}={}){
   })
   let cursor=0
   function sync(){
-    const text=select.selectedOptions[0].text
+    const text=select.disabled&&disabledText?disabledText:select.selectedOptions[0].text
     button.disabled=select.disabled
     button.setAttribute('aria-label',label+', '+text)
-    button.replaceChildren(icon(select.value),text,createElement(ChevronDown))
+    if(renderOption){
+      const value=document.createElement('span')
+      value.textContent=text
+      button.replaceChildren(value,createElement(ChevronDown))
+    }else button.replaceChildren(icon(select.value),text,createElement(ChevronDown))
     items.forEach((item,i)=>item.setAttribute('aria-selected',String(i===select.selectedIndex)))
   }
   function highlight(index){

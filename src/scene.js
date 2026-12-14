@@ -24,6 +24,12 @@ let world, dark=document.documentElement.classList.contains('dark')
 function refresh(){paint(canvas,dark,world)}
 function apply(){
   document.documentElement.classList.toggle('dark',dark)
+  document.querySelector('link[rel="icon"]').href=dark?'/logo-inverse.svg':'/logo.svg?v=2'
+  for(const img of document.querySelectorAll('img[data-theme-logo]')){
+    const name=img.dataset.themeLogo
+    const inverse=name==='tools-logo'?!dark:dark
+    img.src='/'+name+(inverse?'-inverse':'')+'.svg'
+  }
   theme.setAttribute('aria-checked',String(!dark))
   theme.title=dark?'Switch to light mode':'Switch to dark mode'
   document.querySelector('meta[name="theme-color"]').content=dark?'#17282b':'#faf8f0'

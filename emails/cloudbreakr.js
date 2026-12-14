@@ -33,6 +33,7 @@ function render({level,description,account,mailto}){
 <meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light">
 <meta name="robots" content="noindex,nofollow">
 <title>${subject}</title>
+${account?'':'<link rel="icon" href="/hicarl-cloudbreakr.svg?v=2">'}
 <style>
 /* Inline styles are the dark fallback for inboxes without theme support. */
 @media (prefers-color-scheme:light){

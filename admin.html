@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#faf8f0">
   <title>Workspace admin | HiCarl</title>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" href="/logo.svg">
+  <link rel="icon" href="/logo.svg?v=2">
   <script>
     try {
       document.documentElement.classList.toggle('dark', localStorage.getItem('hicarl-landscape') === 'dark')
@@ -19,7 +19,7 @@
 </head>
 <body class="legal">
   <header>
-    <a href="/" aria-label="Hicarl home" class="brand"><span class="wordmark" aria-hidden="true">hicarl<b>.</b></span></a>
+    <a href="/" aria-label="Hicarl home" class="brand"><img data-theme-logo="logo" src="/logo.svg" alt=""><span class="wordmark" aria-hidden="true">hicarl<b>.</b></span></a>
     <a class="back-home" href="/"><i data-lucide="undo-2"></i><span>Workspace</span></a>
     <button id="theme" role="switch" aria-label="Light mode" aria-checked="true"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
   </header>
@@ -46,18 +46,19 @@
         <h2>Workspace settings</h2>
         <div class="workspace-group">
           <button type="button" aria-expanded="false" aria-controls="hicarl-menu">
-            <span class="workspace-brand"><span class="hicarl-name"><img src="/logo.svg" alt="">hicarl<b>.</b></span></span><i data-lucide="chevron-down"></i>
+            <span class="workspace-brand"><span class="hicarl-name"><img data-theme-logo="logo" src="/logo.svg" alt="">hicarl<b>.</b></span></span><i data-lucide="chevron-down"></i>
           </button>
           <div class="submenu" id="hicarl-menu" inert>
             <div>
               <a href="#hicarl/tools" data-panel="platform-tools"><i data-lucide="blocks"></i>Platform tools</a>
+              <a href="#hicarl/assets" data-panel="hicarl-assets"><i data-lucide="images"></i>Assets</a>
               <a href="#hicarl/analytics" data-panel="hicarl-analytics"><i data-lucide="chart-column"></i>Analytics</a>
             </div>
           </div>
         </div>
         <div class="workspace-group">
           <button type="button" aria-expanded="false" aria-controls="cloudbreakr-menu">
-            <span class="workspace-brand"><span class="hicarl-name paired"><img src="/hicarl-cloudbreakr.svg" alt="">hicarl<b>.</b></span><span class="cross">×</span><span class="cloud-name"><img src="/cloudbreakr-symbol.png" alt="">cloudbreakr</span></span><i data-lucide="chevron-down"></i>
+            <span class="workspace-brand"><span class="hicarl-name paired"><img data-theme-logo="hicarl-cloudbreakr" src="/hicarl-cloudbreakr.svg" alt="">hicarl<b>.</b></span><span class="cross">×</span><span class="cloud-name"><img src="/cloudbreakr-symbol.png" alt="">cloudbreakr</span></span><i data-lucide="chevron-down"></i>
           </button>
           <div class="submenu" id="cloudbreakr-menu" inert>
             <div>
@@ -73,6 +74,83 @@
           <h2>Select a setting</h2>
           <p>Expand a workspace and choose a setting.</p>
         </div>
+        <div id="hicarl-assets" hidden>
+          <section aria-labelledby="assets-title">
+            <div class="asset-toolbar">
+              <h2 id="assets-title">Assets</h2>
+              <label>Format
+                <select id="asset-format" aria-label="Format">
+                  <option>SVG</option>
+                  <option>PNG</option>
+                  <option>JPG</option>
+                </select>
+              </label>
+              <label>Size
+                <select id="asset-size" aria-label="Size" disabled>
+                  <option value="1280">HD &middot; 1280 &times; 1280</option>
+                  <option value="1920" selected>FHD &middot; 1920 &times; 1920</option>
+                  <option value="2048">2K &middot; 2048 &times; 2048</option>
+                  <option value="3840">4K &middot; 3840 &times; 3840</option>
+                </select>
+              </label>
+            </div>
+            <div id="asset-status" role="status"></div>
+            <div class="asset-grid">
+              <article>
+                <div class="asset-name"><strong>hicarl. workspace</strong><small>hicarl.dev</small></div>
+                <div class="asset-variant">
+                  <img src="/logo.svg" alt="" width="64" height="64">
+                  <span>Light theme</span>
+                  <a href="/logo.svg" download="hicarl-light.svg" aria-label="Download hicarl. workspace light theme logo as SVG"><i data-lucide="download"></i>Download SVG</a>
+                </div>
+                <div class="asset-variant">
+                  <img src="/logo-inverse.svg" alt="" width="64" height="64">
+                  <span>Dark theme</span>
+                  <a href="/logo-inverse.svg" download="hicarl-dark.svg" aria-label="Download hicarl. workspace dark theme logo as SVG"><i data-lucide="download"></i>Download SVG</a>
+                </div>
+              </article>
+              <article>
+                <div class="asset-name"><strong>hicarl. tools</strong><small>tools.hicarl.dev</small></div>
+                <div class="asset-variant">
+                  <img src="/tools-logo-inverse.svg" alt="" width="64" height="64">
+                  <span>Light theme</span>
+                  <a href="/tools-logo-inverse.svg" download="hicarl-tools-light.svg" aria-label="Download hicarl. tools light theme logo as SVG"><i data-lucide="download"></i>Download SVG</a>
+                </div>
+                <div class="asset-variant">
+                  <img src="/tools-logo.svg" alt="" width="64" height="64">
+                  <span>Dark theme</span>
+                  <a href="/tools-logo.svg" download="hicarl-tools-dark.svg" aria-label="Download hicarl. tools dark theme logo as SVG"><i data-lucide="download"></i>Download SVG</a>
+                </div>
+              </article>
+              <article>
+                <div class="asset-name"><strong>hicarl. portfolio</strong><small>me.hicarl.dev</small></div>
+                <div class="asset-variant">
+                  <img src="/portfolio-logo.svg" alt="" width="64" height="64">
+                  <span>Light theme</span>
+                  <a href="/portfolio-logo.svg" download="hicarl-portfolio-light.svg" aria-label="Download hicarl. portfolio light theme logo as SVG"><i data-lucide="download"></i>Download SVG</a>
+                </div>
+                <div class="asset-variant">
+                  <img src="/portfolio-logo-inverse.svg" alt="" width="64" height="64">
+                  <span>Dark theme</span>
+                  <a href="/portfolio-logo-inverse.svg" download="hicarl-portfolio-dark.svg" aria-label="Download hicarl. portfolio dark theme logo as SVG"><i data-lucide="download"></i>Download SVG</a>
+                </div>
+              </article>
+              <article>
+                <div class="asset-name"><strong>hicarl. x cloudbreakr workspace</strong><small>cloudbreakr.hicarl.dev</small></div>
+                <div class="asset-variant">
+                  <img src="/hicarl-cloudbreakr.svg" alt="" width="64" height="64">
+                  <span>Light theme</span>
+                  <a href="/hicarl-cloudbreakr.svg" download="hicarl-cloudbreakr-light.svg" aria-label="Download hicarl. x cloudbreakr workspace light theme logo as SVG"><i data-lucide="download"></i>Download SVG</a>
+                </div>
+                <div class="asset-variant">
+                  <img src="/hicarl-cloudbreakr-inverse.svg" alt="" width="64" height="64">
+                  <span>Dark theme</span>
+                  <a href="/hicarl-cloudbreakr-inverse.svg" download="hicarl-cloudbreakr-dark.svg" aria-label="Download hicarl. x cloudbreakr workspace dark theme logo as SVG"><i data-lucide="download"></i>Download SVG</a>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
         <div id="hicarl-analytics" class="settings-placeholder" hidden>
           <div class="settings-art" aria-hidden="true"><i data-lucide="chart-column"></i></div>
           <h2>Analytics</h2>
@@ -85,7 +163,7 @@
         </div>
         <div id="access" hidden>
           <div class="workspace-title">
-            <h2 class="workspace-brand"><span class="hicarl-name paired"><img src="/hicarl-cloudbreakr.svg" alt="">hicarl<b>.</b></span><span class="cross">×</span><span class="cloud-name"><img src="/cloudbreakr-symbol.png" alt="">cloudbreakr</span></h2>
+            <h2 class="workspace-brand"><span class="hicarl-name paired"><img data-theme-logo="hicarl-cloudbreakr" src="/hicarl-cloudbreakr.svg" alt="">hicarl<b>.</b></span><span class="cross">×</span><span class="cloud-name"><img src="/cloudbreakr-symbol.png" alt="">cloudbreakr</span></h2>
             <a data-preview="cloudbreakr" href="https://cloudbreakr.hicarl.dev/" target="_blank" rel="noopener noreferrer">cloudbreakr.hicarl.dev</a>
           </div>
           <dialog class="panel invitation" id="invite-dialog" aria-labelledby="invite-title">
@@ -176,7 +254,7 @@
         </div>
         <div id="platform-tools" hidden>
           <div class="workspace-title">
-            <h2 class="workspace-brand"><span class="hicarl-name"><img src="/logo.svg" alt="">hicarl<b>.</b></span></h2>
+            <h2 class="workspace-brand"><span class="hicarl-name"><img data-theme-logo="logo" src="/logo.svg" alt="">hicarl<b>.</b></span></h2>
             <a data-preview="hicarl" href="https://hicarl.dev/" target="_blank" rel="noopener noreferrer">hicarl.dev</a>
           </div>
           <section class="tool-directory" aria-labelledby="tools-title">

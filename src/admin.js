@@ -1,12 +1,13 @@
 import './legal'
+import './asset-downloads'
 import {accessCalendar} from './access-calendar'
 import {initPreviews} from './header'
-import {createIcons,createElement,Ellipsis,UserMinus,UserCheck,ShieldOff,Copy,Blocks,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck,X} from 'lucide'
+import {createIcons,createElement,Ellipsis,UserMinus,UserCheck,ShieldOff,Copy,Blocks,Images,Download,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck,X} from 'lucide'
 import {actionMenu,enhanceSelect,refreshing} from './admin-controls'
 import {workspaceClient,hasWorkspaceAccess} from './auth'
 import {reduced} from './scene'
 
-createIcons({icons:{Blocks,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck,X}})
+createIcons({icons:{Blocks,Images,Download,ChartColumn,RefreshCw,UserPlus,Users,ChevronDown,Search,Check,SlidersHorizontal,MailPlus,AtSign,UserRound,ShieldCheck,X}})
 const $=id=>document.getElementById(id)
 const gate=$('gate'),manager=$('manager'),form=$('invite'),notice=$('notice')
 const search=$('search'),filter=$('status-filter'),confirm=$('confirm')
